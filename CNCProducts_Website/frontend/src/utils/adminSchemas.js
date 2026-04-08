@@ -1,0 +1,159 @@
+export const adminNavigation = [
+  { key: 'pages', label: 'Pages' },
+  { key: 'services', label: 'Services' },
+  { key: 'categories', label: 'Categories' },
+  { key: 'blog-posts', label: 'Blog Posts' },
+  { key: 'portfolio-items', label: 'Portfolio' },
+  { key: 'clients', label: 'Clients' },
+  { key: 'qa', label: 'Q&A' },
+  { key: 'contacts', label: 'Contacts' },
+  { key: 'users', label: 'Users' },
+];
+
+export const adminSchemas = {
+  pages: {
+    title: 'Pages',
+    endpoint: 'pages',
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+      { name: 'heroImageUrl', label: 'Hero Image', type: 'image' },
+      { name: 'metaTitle', label: 'Meta Title', type: 'text' },
+      { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
+      { name: 'content', label: 'Content', type: 'textarea' },
+    ],
+  },
+  services: {
+    title: 'Services',
+    endpoint: 'services',
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+      { name: 'imageUrl', label: 'Image', type: 'image' },
+      { name: 'shortDescription', label: 'Short Description', type: 'textarea' },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'metaTitle', label: 'Meta Title', type: 'text' },
+      { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
+    ],
+  },
+  categories: {
+    title: 'Categories',
+    endpoint: 'categories',
+    fields: [
+      { name: 'name', label: 'Name', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+    ],
+  },
+  'blog-posts': {
+    title: 'Blog Posts',
+    endpoint: 'blog-posts',
+    paginated: true,
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+      { name: 'coverImageUrl', label: 'Cover Image', type: 'image' },
+      { name: 'metaTitle', label: 'Meta Title', type: 'text' },
+      { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
+      { name: 'excerpt', label: 'Excerpt', type: 'textarea' },
+      { name: 'content', label: 'Content', type: 'textarea' },
+      { name: 'publishedAt', label: 'Published At', type: 'datetime-local' },
+      { name: 'categoryId', label: 'Category', type: 'select', optionsSource: 'categories' },
+    ],
+    deserialize: (item) => ({
+      ...item,
+      publishedAt: item.publishedAt ? item.publishedAt.slice(0, 16) : '',
+      categoryId: item.categoryId ? String(item.categoryId) : '',
+    }),
+    serialize: (form) => ({
+      ...form,
+      categoryId: Number(form.categoryId),
+      publishedAt: new Date(form.publishedAt).toISOString(),
+    }),
+  },
+  'portfolio-items': {
+    title: 'Portfolio',
+    endpoint: 'portfolio-items',
+    paginated: true,
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+      { name: 'coverImageUrl', label: 'Cover Image', type: 'image' },
+      { name: 'metaTitle', label: 'Meta Title', type: 'text' },
+      { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
+      { name: 'challengeSummary', label: 'Challenge Summary', type: 'textarea' },
+      { name: 'solutionSummary', label: 'Solution Summary', type: 'textarea' },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'imagesJson', label: 'Images JSON', type: 'textarea', helper: 'Use JSON: [{"imageUrl":"/uploads/example.jpg","altText":"Example"}]' },
+    ],
+    deserialize: (item) => ({
+      ...item,
+      imagesJson: JSON.stringify(item.images || [], null, 2),
+    }),
+    serialize: (form) => ({
+      title: form.title,
+      slug: form.slug,
+      coverImageUrl: form.coverImageUrl,
+      metaTitle: form.metaTitle,
+      metaDescription: form.metaDescription,
+      challengeSummary: form.challengeSummary,
+      solutionSummary: form.solutionSummary,
+      description: form.description,
+      images: form.imagesJson ? JSON.parse(form.imagesJson) : [],
+    }),
+  },
+  clients: {
+    title: 'Clients',
+    endpoint: 'clients',
+    fields: [
+      { name: 'name', label: 'Name', type: 'text' },
+      { name: 'slug', label: 'Slug', type: 'text' },
+      { name: 'logoUrl', label: 'Logo', type: 'image' },
+      { name: 'websiteUrl', label: 'Website URL', type: 'text' },
+      { name: 'summary', label: 'Summary', type: 'textarea' },
+    ],
+  },
+  qa: {
+    title: 'Q&A',
+    endpoint: 'qa',
+    fields: [
+      { name: 'question', label: 'Question', type: 'text' },
+      { name: 'answer', label: 'Answer', type: 'textarea' },
+      { name: 'displayOrder', label: 'Display Order', type: 'number' },
+    ],
+  },
+  contacts: {
+    title: 'Contacts',
+    endpoint: 'contacts',
+    fields: [
+      { name: 'email', label: 'Email', type: 'text' },
+      { name: 'phone', label: 'Phone', type: 'text' },
+      { name: 'address', label: 'Address', type: 'text' },
+      { name: 'workingHours', label: 'Working Hours', type: 'text' },
+      { name: 'mapEmbedUrl', label: 'Map Embed URL', type: 'text' },
+    ],
+  },
+  users: {
+    title: 'Users',
+    endpoint: 'users',
+    fields: [
+      { name: 'username', label: 'Username', type: 'text' },
+      { name: 'password', label: 'Password', type: 'password' },
+      {
+        name: 'role',
+        label: 'Role',
+        type: 'select',
+        options: [
+          { value: 'ADMIN', label: 'ADMIN' },
+          { value: 'EDITOR', label: 'EDITOR' },
+        ],
+      },
+    ],
+  },
+};
+
+export function getInitialForm(schema) {
+  return schema.fields.reduce((accumulator, field) => {
+    accumulator[field.name] = '';
+    return accumulator;
+  }, {});
+}
