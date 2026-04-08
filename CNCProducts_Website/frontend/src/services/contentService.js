@@ -1,6 +1,7 @@
 import api, { unwrap } from './api';
 
 export const contentService = {
+  getNavigation: async () => unwrap(await api.get('/api/public/navigation')),
   getPage: async (slug) => unwrap(await api.get(`/api/public/pages/${slug}`)),
   getServices: async () => unwrap(await api.get('/api/public/services')),
   getService: async (slug) => unwrap(await api.get(`/api/public/services/${slug}`)),

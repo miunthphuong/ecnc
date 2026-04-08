@@ -16,6 +16,8 @@ public class ServiceResponse {
     private final String metaTitle;
     private final String metaDescription;
     private final String imageUrl;
+    private final boolean showInNavigation;
+    private final Integer navigationOrder;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

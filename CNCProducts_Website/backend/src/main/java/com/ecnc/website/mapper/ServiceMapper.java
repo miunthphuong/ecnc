@@ -20,6 +20,8 @@ public interface ServiceMapper {
             .metaTitle(entity.getMetaTitle())
             .metaDescription(entity.getMetaDescription())
             .imageUrl(entity.getImageUrl())
+            .showInNavigation(entity.isShowInNavigation())
+            .navigationOrder(entity.getNavigationOrder())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

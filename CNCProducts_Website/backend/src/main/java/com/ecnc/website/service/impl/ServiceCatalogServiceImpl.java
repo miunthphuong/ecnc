@@ -35,6 +35,15 @@ public class ServiceCatalogServiceImpl implements ServiceCatalogService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ServiceResponse> findNavigationServices() {
+        return serviceRepository.findAllByShowInNavigationTrueOrderByNavigationOrderAscTitleAsc()
+            .stream()
+            .map(serviceMapper::toResponse)
+            .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ServiceResponse findById(Long id) {
         return serviceMapper.toResponse(findEntity(id));
     }
@@ -58,6 +67,8 @@ public class ServiceCatalogServiceImpl implements ServiceCatalogService {
             .metaTitle(request.getMetaTitle())
             .metaDescription(request.getMetaDescription())
             .imageUrl(request.getImageUrl())
+            .showInNavigation(Boolean.TRUE.equals(request.getShowInNavigation()))
+            .navigationOrder(resolveNavigationOrder(request.getNavigationOrder()))
             .build();
         ServiceEntity savedEntity = serviceRepository.save(entity);
         log.info("Created service {}", savedEntity.getSlug());
@@ -76,6 +87,8 @@ public class ServiceCatalogServiceImpl implements ServiceCatalogService {
         entity.setMetaTitle(request.getMetaTitle());
         entity.setMetaDescription(request.getMetaDescription());
         entity.setImageUrl(request.getImageUrl());
+        entity.setShowInNavigation(Boolean.TRUE.equals(request.getShowInNavigation()));
+        entity.setNavigationOrder(resolveNavigationOrder(request.getNavigationOrder()));
         log.info("Updated service {}", entity.getSlug());
         return serviceMapper.toResponse(serviceRepository.save(entity));
     }
@@ -101,5 +114,9 @@ public class ServiceCatalogServiceImpl implements ServiceCatalogService {
                 throw new BadRequestException("Slug already exists");
             }
         });
+    }
+
+    private Integer resolveNavigationOrder(Integer navigationOrder) {
+        return navigationOrder == null ? 0 : navigationOrder;
     }
 }

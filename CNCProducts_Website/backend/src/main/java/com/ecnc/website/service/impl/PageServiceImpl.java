@@ -2,6 +2,7 @@ package com.ecnc.website.service.impl;
 
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
+import com.ecnc.website.entity.NavigationSection;
 import com.ecnc.website.entity.Page;
 import com.ecnc.website.exception.BadRequestException;
 import com.ecnc.website.exception.ResourceNotFoundException;
@@ -35,6 +36,15 @@ public class PageServiceImpl implements PageService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<PageResponse> findNavigationPages(NavigationSection navigationSection) {
+        return pageRepository.findAllByNavigationSectionAndShowInNavigationTrueOrderByNavigationOrderAscTitleAsc(navigationSection)
+            .stream()
+            .map(pageMapper::toResponse)
+            .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public PageResponse findById(Long id) {
         return pageMapper.toResponse(findPage(id));
     }
@@ -57,6 +67,9 @@ public class PageServiceImpl implements PageService {
             .metaTitle(request.getMetaTitle())
             .metaDescription(request.getMetaDescription())
             .heroImageUrl(request.getHeroImageUrl())
+            .navigationSection(resolveNavigationSection(request.getNavigationSection()))
+            .showInNavigation(Boolean.TRUE.equals(request.getShowInNavigation()))
+            .navigationOrder(resolveNavigationOrder(request.getNavigationOrder()))
             .build();
         Page savedPage = pageRepository.save(page);
         log.info("Created page {}", savedPage.getSlug());
@@ -74,6 +87,9 @@ public class PageServiceImpl implements PageService {
         page.setMetaTitle(request.getMetaTitle());
         page.setMetaDescription(request.getMetaDescription());
         page.setHeroImageUrl(request.getHeroImageUrl());
+        page.setNavigationSection(resolveNavigationSection(request.getNavigationSection()));
+        page.setShowInNavigation(Boolean.TRUE.equals(request.getShowInNavigation()));
+        page.setNavigationOrder(resolveNavigationOrder(request.getNavigationOrder()));
         log.info("Updated page {}", page.getSlug());
         return pageMapper.toResponse(pageRepository.save(page));
     }
@@ -99,5 +115,13 @@ public class PageServiceImpl implements PageService {
                 throw new BadRequestException("Slug already exists");
             }
         });
+    }
+
+    private NavigationSection resolveNavigationSection(NavigationSection navigationSection) {
+        return navigationSection == null ? NavigationSection.NONE : navigationSection;
+    }
+
+    private Integer resolveNavigationOrder(Integer navigationOrder) {
+        return navigationOrder == null ? 0 : navigationOrder;
     }
 }

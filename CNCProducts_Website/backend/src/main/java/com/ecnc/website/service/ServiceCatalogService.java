@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface ServiceCatalogService {
     List<ServiceResponse> findAll();
+    List<ServiceResponse> findNavigationServices();
     ServiceResponse findById(Long id);
     ServiceResponse findBySlug(String slug);
     ServiceResponse create(ServiceRequest request);

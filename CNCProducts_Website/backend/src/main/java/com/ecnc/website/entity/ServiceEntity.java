@@ -44,4 +44,12 @@ public class ServiceEntity extends BaseEntity {
 
     @Column(length = 255)
     private String imageUrl;
+
+    @Builder.Default
+    @Column
+    private boolean showInNavigation = false;
+
+    @Builder.Default
+    @Column
+    private Integer navigationOrder = 0;
 }

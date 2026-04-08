@@ -2,6 +2,8 @@ package com.ecnc.website.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.Where;
@@ -41,4 +43,17 @@ public class Page extends BaseEntity {
 
     @Column(length = 255)
     private String heroImageUrl;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(length = 24)
+    private NavigationSection navigationSection = NavigationSection.NONE;
+
+    @Builder.Default
+    @Column
+    private boolean showInNavigation = false;
+
+    @Builder.Default
+    @Column
+    private Integer navigationOrder = 0;
 }

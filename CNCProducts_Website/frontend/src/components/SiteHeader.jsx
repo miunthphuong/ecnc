@@ -1,19 +1,57 @@
-import { Clock3, Mail, Menu, Phone, X } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, Clock3, Mail, Menu, Phone, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { contentService } from '../services/contentService';
 import LanguageSwitcher from './LanguageSwitcher';
 
-const links = [
+const fallbackGroups = [
+  {
+    key: 'company',
+    label: 'Company',
+    path: '/company/about-us',
+    items: [
+      { label: 'About Us', path: '/company/about-us' },
+      { label: 'Why E-CNC', path: '/company/why-e-cnc' },
+      { label: 'Clients', path: '/company/clients' },
+      { label: 'Q&A', path: '/company/qa' },
+    ],
+  },
+  {
+    key: 'services',
+    label: 'Services',
+    path: '/services',
+    items: [
+      { label: 'New Product Development', path: '/services/new-product-development' },
+      { label: 'Engineering Investigation', path: '/services/engineering-investigation' },
+      { label: 'Production', path: '/services/production' },
+    ],
+  },
+  {
+    key: 'our-work',
+    label: 'Our Work',
+    path: '/work/portfolio',
+    items: [
+      { label: 'Expertise', path: '/work/expertise' },
+      { label: 'Experience', path: '/work/experience' },
+      { label: 'Portfolio', path: '/work/portfolio' },
+    ],
+  },
+];
+
+const primaryLinks = [
   { to: '/', label: 'Home' },
-  { to: '/company/about-us', label: 'Company' },
-  { to: '/services', label: 'Services' },
-  { to: '/work/portfolio', label: 'Our Work' },
   { to: '/blog', label: 'Blog' },
   { to: '/contact', label: 'Contact' },
 ];
 
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const [expandedKey, setExpandedKey] = useState(null);
+  const [navigationGroups, setNavigationGroups] = useState(fallbackGroups);
+
+  useEffect(() => {
+    contentService.getNavigation().then(setNavigationGroups).catch(() => setNavigationGroups(fallbackGroups));
+  }, []);
 
   return (
     <header className="sticky top-0 z-40">
@@ -37,23 +75,49 @@ export default function SiteHeader() {
           </Link>
 
           <nav className="hidden items-center gap-8 md:flex">
-          {links.map((link) => (
             <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                `site-nav-link ${isActive ? 'site-nav-link-active' : ''}`
-              }
+              to="/"
+              className={({ isActive }) => `site-nav-link ${isActive ? 'site-nav-link-active' : ''}`}
             >
-              {link.label}
+              Home
             </NavLink>
-          ))}
-          <Link
-            to="/admin/login"
-            className="cta-button-secondary"
-          >
-            Admin
-          </Link>
+
+            {navigationGroups.map((group) => (
+              <div key={group.key} className="group relative">
+                <Link to={group.path} className="site-nav-link inline-flex items-center gap-2">
+                  {group.label}
+                  <ChevronDown size={15} className="transition group-hover:rotate-180" />
+                </Link>
+
+                <div className="pointer-events-none absolute left-0 top-full z-50 pt-5 opacity-0 transition duration-150 group-hover:pointer-events-auto group-hover:opacity-100">
+                  <div className="min-w-[18rem] rounded-[1.4rem] border border-[rgba(15,34,53,0.1)] bg-white p-3 shadow-[0_20px_50px_rgba(15,34,53,0.12)]">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        className="block rounded-[1rem] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-steel transition hover:bg-[#f7f2ea] hover:text-ink"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {primaryLinks.slice(1).map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) => `site-nav-link ${isActive ? 'site-nav-link-active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+
+            <Link to="/admin/login" className="cta-button-secondary">
+              Admin
+            </Link>
         </nav>
 
           <button className="md:hidden text-ink" onClick={() => setIsOpen((value) => !value)}>
@@ -65,14 +129,40 @@ export default function SiteHeader() {
       {isOpen && (
         <div className="border-t border-slate-200 bg-[#fffdf9] px-6 py-4 md:hidden">
           <div className="flex flex-col gap-4">
-            {links.map((link) => (
+            <NavLink to="/" onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-steel">
+              Home
+            </NavLink>
+            {navigationGroups.map((group) => (
+              <div key={group.key} className="rounded-[1.2rem] border border-slate-200 bg-white/70 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => setExpandedKey((current) => current === group.key ? null : group.key)}
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold uppercase tracking-[0.12em] text-ink"
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown size={16} className={`transition ${expandedKey === group.key ? 'rotate-180' : ''}`} />
+                </button>
+                {expandedKey === group.key && (
+                  <div className="mt-3 grid gap-2 border-t border-slate-200 pt-3">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        onClick={() => setIsOpen(false)}
+                        className="rounded-xl px-3 py-2 text-sm font-semibold uppercase tracking-[0.1em] text-steel transition hover:bg-[#f7f2ea] hover:text-ink"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            {primaryLinks.slice(1).map((link) => (
               <NavLink key={link.to} to={link.to} onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-steel">
                 {link.label}
               </NavLink>
             ))}
-            <Link to="/contact" onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">
-              Contact Us
-            </Link>
             <Link to="/admin/login" onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-ember">
               Admin
             </Link>

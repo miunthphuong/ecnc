@@ -32,4 +32,8 @@ public class ServiceRequest {
 
     @Size(max = 255)
     private String imageUrl;
+
+    private Boolean showInNavigation;
+
+    private Integer navigationOrder;
 }

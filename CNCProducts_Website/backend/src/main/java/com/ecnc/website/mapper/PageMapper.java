@@ -19,6 +19,9 @@ public interface PageMapper {
             .metaTitle(entity.getMetaTitle())
             .metaDescription(entity.getMetaDescription())
             .heroImageUrl(entity.getHeroImageUrl())
+            .navigationSection(entity.getNavigationSection())
+            .showInNavigation(entity.isShowInNavigation())
+            .navigationOrder(entity.getNavigationOrder())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

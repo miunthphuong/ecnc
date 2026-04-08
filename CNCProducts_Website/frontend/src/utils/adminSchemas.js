@@ -16,27 +16,89 @@ export const adminSchemas = {
   pages: {
     title: 'Pages',
     endpoint: 'pages',
+    searchFields: ['title', 'slug', 'navigationSection'],
+    listFilter: {
+      field: 'navigationSection',
+      options: [
+        { value: 'NONE', label: 'NONE' },
+        { value: 'COMPANY', label: 'COMPANY' },
+        { value: 'WORK', label: 'WORK' },
+      ],
+    },
     fields: [
       { name: 'title', label: 'Title', type: 'text' },
       { name: 'slug', label: 'Slug', type: 'text' },
+      {
+        name: 'navigationSection',
+        label: 'Navigation Section',
+        type: 'select',
+        options: [
+          { value: 'NONE', label: 'NONE' },
+          { value: 'COMPANY', label: 'COMPANY' },
+          { value: 'WORK', label: 'WORK' },
+        ],
+      },
+      {
+        name: 'showInNavigation',
+        label: 'Show In Navigation',
+        type: 'select',
+        options: [
+          { value: 'true', label: 'YES' },
+          { value: 'false', label: 'NO' },
+        ],
+      },
+      { name: 'navigationOrder', label: 'Navigation Order', type: 'number' },
       { name: 'heroImageUrl', label: 'Hero Image', type: 'image' },
       { name: 'metaTitle', label: 'Meta Title', type: 'text' },
       { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
       { name: 'content', label: 'Content', type: 'textarea' },
     ],
+    deserialize: (item) => ({
+      ...item,
+      navigationSection: item.navigationSection || 'NONE',
+      showInNavigation: String(Boolean(item.showInNavigation)),
+      navigationOrder: item.navigationOrder ?? 0,
+    }),
+    serialize: (form) => ({
+      ...form,
+      showInNavigation: String(form.showInNavigation) === 'true',
+      navigationOrder: Number(form.navigationOrder || 0),
+      navigationSection: form.navigationSection || 'NONE',
+    }),
   },
   services: {
     title: 'Services',
     endpoint: 'services',
+    searchFields: ['title', 'slug'],
     fields: [
       { name: 'title', label: 'Title', type: 'text' },
       { name: 'slug', label: 'Slug', type: 'text' },
+      {
+        name: 'showInNavigation',
+        label: 'Show In Navigation',
+        type: 'select',
+        options: [
+          { value: 'true', label: 'YES' },
+          { value: 'false', label: 'NO' },
+        ],
+      },
+      { name: 'navigationOrder', label: 'Navigation Order', type: 'number' },
       { name: 'imageUrl', label: 'Image', type: 'image' },
       { name: 'shortDescription', label: 'Short Description', type: 'textarea' },
       { name: 'description', label: 'Description', type: 'textarea' },
       { name: 'metaTitle', label: 'Meta Title', type: 'text' },
       { name: 'metaDescription', label: 'Meta Description', type: 'textarea' },
     ],
+    deserialize: (item) => ({
+      ...item,
+      showInNavigation: String(Boolean(item.showInNavigation)),
+      navigationOrder: item.navigationOrder ?? 0,
+    }),
+    serialize: (form) => ({
+      ...form,
+      showInNavigation: String(form.showInNavigation) === 'true',
+      navigationOrder: Number(form.navigationOrder || 0),
+    }),
   },
   categories: {
     title: 'Categories',

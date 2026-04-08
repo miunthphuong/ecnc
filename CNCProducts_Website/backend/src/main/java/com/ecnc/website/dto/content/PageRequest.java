@@ -1,5 +1,6 @@
 package com.ecnc.website.dto.content;
 
+import com.ecnc.website.entity.NavigationSection;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -28,4 +29,10 @@ public class PageRequest {
 
     @Size(max = 255)
     private String heroImageUrl;
+
+    private NavigationSection navigationSection;
+
+    private Boolean showInNavigation;
+
+    private Integer navigationOrder;
 }

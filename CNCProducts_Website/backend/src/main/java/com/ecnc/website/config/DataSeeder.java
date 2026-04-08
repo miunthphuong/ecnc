@@ -4,6 +4,7 @@ import com.ecnc.website.entity.BlogPost;
 import com.ecnc.website.entity.Category;
 import com.ecnc.website.entity.Client;
 import com.ecnc.website.entity.Contact;
+import com.ecnc.website.entity.NavigationSection;
 import com.ecnc.website.entity.Page;
 import com.ecnc.website.entity.Portfolio;
 import com.ecnc.website.entity.PortfolioImage;
@@ -76,25 +77,37 @@ public class DataSeeder {
             "about-us",
             "About Us",
             "E-CNC combines engineering rigor with dependable CNC milling execution for industrial parts, fixtures, and repeatable production programs.",
-            photo(19)
+            photo(19),
+            NavigationSection.COMPANY,
+            true,
+            1
         );
         upsertPage(
             "why-e-cnc",
             "Why E-CNC",
             "We balance technical investigation, transparent communication, and process stability to reduce risk from prototype to release.",
-            photo(20)
+            photo(20),
+            NavigationSection.COMPANY,
+            true,
+            2
         );
         upsertPage(
             "expertise",
             "Our Expertise",
             "From complex prototypes to recurring orders, our team supports tight-tolerance milling requirements across industrial sectors.",
-            photo(21)
+            photo(21),
+            NavigationSection.WORK,
+            true,
+            1
         );
         upsertPage(
             "experience",
             "Experience",
             "Our production record includes machined housings, automation components, tooling plates, and assembly-critical precision parts.",
-            photo(22)
+            photo(22),
+            NavigationSection.WORK,
+            true,
+            2
         );
     }
 
@@ -103,49 +116,65 @@ public class DataSeeder {
             "new-product-development",
             "New Product Development",
             "Rapid path from concept intent to machined validation parts.",
-            photo(1)
+            photo(1),
+            true,
+            1
         );
         upsertService(
             "engineering-investigation",
             "Engineering Investigation",
             "Detailed manufacturability review, fixture strategy, and process planning.",
-            photo(2)
+            photo(2),
+            true,
+            2
         );
         upsertService(
             "production",
             "Production",
             "Reliable CNC milling capacity for low-volume and recurring production orders.",
-            photo(3)
+            photo(3),
+            true,
+            3
         );
         upsertService(
             "precision-fixturing",
             "Precision Fixturing",
             "Fixture and workholding design to improve setup repeatability and positional consistency.",
-            photo(4)
+            photo(4),
+            false,
+            0
         );
         upsertService(
             "dfm-review",
             "DFM Review",
             "Design-for-manufacturing guidance to reduce machining risk and stabilize cycle time.",
-            photo(5)
+            photo(5),
+            false,
+            0
         );
         upsertService(
             "tight-tolerance-milling",
             "Tight-Tolerance Milling",
             "Precision milling workflows for geometry that demands strict dimensional control.",
-            photo(6)
+            photo(6),
+            false,
+            0
         );
         upsertService(
             "surface-finishing-support",
             "Surface Finishing Support",
             "Integrated support for deburring, post-machining finishing, and handoff requirements.",
-            photo(7)
+            photo(7),
+            false,
+            0
         );
         upsertService(
             "inspection-documentation",
             "Inspection Documentation",
             "Structured FAI and dimensional reporting aligned with customer quality expectations.",
-            photo(8)
+            photo(8),
+            false,
+            0
         );
     }
 
@@ -313,17 +342,20 @@ public class DataSeeder {
             .forEach(contactRepository::save);
     }
 
-    private void upsertPage(String slug, String title, String content, String heroImageUrl) {
+    private void upsertPage(String slug, String title, String content, String heroImageUrl, NavigationSection navigationSection, boolean showInNavigation, int navigationOrder) {
         Page page = pageRepository.findBySlug(slug).orElseGet(() -> Page.builder().slug(slug).build());
         page.setTitle(title);
         page.setContent(content);
         page.setMetaTitle(title + " | E-CNC");
         page.setMetaDescription(content);
         page.setHeroImageUrl(heroImageUrl);
+        page.setNavigationSection(navigationSection);
+        page.setShowInNavigation(showInNavigation);
+        page.setNavigationOrder(navigationOrder);
         pageRepository.save(page);
     }
 
-    private void upsertService(String slug, String title, String description, String imageUrl) {
+    private void upsertService(String slug, String title, String description, String imageUrl, boolean showInNavigation, int navigationOrder) {
         ServiceEntity service = serviceRepository.findBySlug(slug).orElseGet(() -> ServiceEntity.builder().slug(slug).build());
         service.setTitle(title);
         service.setShortDescription(description);
@@ -331,6 +363,8 @@ public class DataSeeder {
         service.setMetaTitle(title + " | E-CNC");
         service.setMetaDescription(description);
         service.setImageUrl(imageUrl);
+        service.setShowInNavigation(showInNavigation);
+        service.setNavigationOrder(navigationOrder);
         serviceRepository.save(service);
     }
 
