@@ -8,9 +8,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- GTranslate: init before React mounts so translation covers the full page -->
+    <script type="text/javascript">
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+          pageLanguage: 'en',
+          autoDisplay: false,
+        }, 'google_translate_element');
+      }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body class="bg-mist text-ink">
+    <!-- Hidden GT widget – must be outside #root so React does not unmount it -->
+    <div id="google_translate_element" style="display:none;position:absolute;"></div>
     <div id="root"></div>
   </body>
 </html>
