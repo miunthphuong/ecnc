@@ -8,6 +8,13 @@ export const adminService = {
   createResource: async (endpoint, payload) => unwrap(await api.post(`/api/admin/${endpoint}`, payload)),
   updateResource: async (endpoint, id, payload) => unwrap(await api.put(`/api/admin/${endpoint}/${id}`, payload)),
   deleteResource: async (endpoint, id) => unwrap(await api.delete(`/api/admin/${endpoint}/${id}`)),
+  listContactSubmissions: async (params = { page: 0, size: 20 }) => unwrap(await api.get('/api/admin/contact-submissions', { params })),
+  markContactSubmissionRead: async (id) => unwrap(await api.put(`/api/admin/contact-submissions/${id}/read`)),
+  deleteContactSubmission: async (id) => unwrap(await api.delete(`/api/admin/contact-submissions/${id}`)),
+  getSystemSettings: async () => unwrap(await api.get('/api/admin/system-settings')),
+  updateSystemSettings: async (payload) => unwrap(await api.put('/api/admin/system-settings', payload)),
+  sendSystemTestEmail: async (payload) => unwrap(await api.post('/api/admin/system-settings/test-email', payload)),
+  getSystemEmailLogs: async (params = { page: 0, size: 20 }) => unwrap(await api.get('/api/admin/system-settings/email-logs', { params })),
   uploadFile: async (file) => {
     const formData = new FormData();
     formData.append('file', file);

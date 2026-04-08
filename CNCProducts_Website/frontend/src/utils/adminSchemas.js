@@ -7,6 +7,8 @@ export const adminNavigation = [
   { key: 'clients', label: 'Clients' },
   { key: 'qa', label: 'Q&A' },
   { key: 'contacts', label: 'Contacts' },
+  { key: 'contact-submissions', label: 'Contact Submissions' },
+  { key: 'system-settings', label: 'System Settings' },
   { key: 'users', label: 'Users' },
 ];
 

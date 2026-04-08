@@ -14,4 +14,8 @@ public class DashboardResponse {
     private final long clients;
     private final long qaItems;
     private final long users;
+    private final boolean emailEnabled;
+    private final boolean smtpConfigured;
+    private final boolean contactNotificationEnabled;
+    private final boolean contactAutoReplyEnabled;
 }

@@ -1,0 +1,281 @@
+package com.ecnc.website.service.impl;
+
+import com.ecnc.website.dto.common.PagedResponse;
+import com.ecnc.website.dto.content.EmailDispatchLogResponse;
+import com.ecnc.website.dto.content.SystemSettingsRequest;
+import com.ecnc.website.dto.content.SystemSettingsResponse;
+import com.ecnc.website.dto.content.TestEmailRequest;
+import com.ecnc.website.entity.EmailDispatchLog;
+import com.ecnc.website.entity.SystemSetting;
+import com.ecnc.website.exception.BadRequestException;
+import com.ecnc.website.repository.EmailDispatchLogRepository;
+import com.ecnc.website.repository.SystemSettingRepository;
+import com.ecnc.website.service.SystemSettingsService;
+import com.ecnc.website.util.SettingsCrypto;
+import java.util.Properties;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class SystemSettingsServiceImpl implements SystemSettingsService {
+
+    private final SystemSettingRepository repository;
+    private final EmailDispatchLogRepository emailDispatchLogRepository;
+    private final SettingsCrypto settingsCrypto;
+
+    @Override
+    public SystemSettingsResponse getSettings() {
+        return toResponse(getOrCreateSettings());
+    }
+
+    @Override
+    public SystemSettingsResponse updateSettings(SystemSettingsRequest request) {
+        validateEmailSettings(request);
+        SystemSetting settings = getOrCreateSettings();
+        settings.setSiteName(request.getSiteName().trim());
+        settings.setSupportEmail(trimToNull(request.getSupportEmail()));
+        settings.setDefaultLanguage(request.getDefaultLanguage().trim());
+        settings.setEmailEnabled(request.isEmailEnabled());
+        settings.setSmtpHost(trimToNull(request.getSmtpHost()));
+        settings.setSmtpPort(request.getSmtpPort());
+        settings.setSmtpUsername(trimToNull(request.getSmtpUsername()));
+        if (request.getSmtpPassword() != null && !request.getSmtpPassword().isBlank()) {
+            settings.setSmtpPasswordEncrypted(settingsCrypto.encrypt(request.getSmtpPassword().trim()));
+        }
+        settings.setSmtpFromEmail(trimToNull(request.getSmtpFromEmail()));
+        settings.setSmtpFromName(trimToNull(request.getSmtpFromName()));
+        settings.setSmtpAuthEnabled(request.isSmtpAuthEnabled());
+        settings.setSmtpStartTlsEnabled(request.isSmtpStartTlsEnabled());
+        settings.setSmtpSslEnabled(request.isSmtpSslEnabled());
+        settings.setContactNotificationEnabled(request.isContactNotificationEnabled());
+        settings.setContactNotificationRecipient(trimToNull(request.getContactNotificationRecipient()));
+        settings.setContactAutoReplyEnabled(request.isContactAutoReplyEnabled());
+        settings.setContactAutoReplySubject(trimToNull(request.getContactAutoReplySubject()));
+        settings.setContactAutoReplyBody(trimToNull(request.getContactAutoReplyBody()));
+        return toResponse(repository.save(settings));
+    }
+
+    @Override
+    public void sendTestEmail(TestEmailRequest request) {
+        EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
+        validateSnapshotForSending(snapshot);
+        sendPlainTextEmail(
+            "TEST",
+            snapshot,
+            request.getTo().trim(),
+            "E-CNC system settings test email",
+            "This is a test email from the E-CNC admin system settings page.\n\nIf you received this message, the SMTP configuration is working correctly."
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PagedResponse<EmailDispatchLogResponse> getEmailLogs(int page, int size) {
+        var result = emailDispatchLogRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+        return PagedResponse.<EmailDispatchLogResponse>builder()
+            .content(result.getContent().stream().map(this::toEmailLogResponse).toList())
+            .page(result.getNumber())
+            .size(result.getSize())
+            .totalElements(result.getTotalElements())
+            .totalPages(result.getTotalPages())
+            .build();
+    }
+
+    @Override
+    public void sendContactNotificationEmail(String subject, String body) {
+        EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
+        if (!snapshot.emailEnabled() || !snapshot.contactNotificationEnabled()) {
+            return;
+        }
+        if (snapshot.contactNotificationRecipient() == null || snapshot.contactNotificationRecipient().isBlank()) {
+            return;
+        }
+        validateSnapshotForSending(snapshot);
+        sendPlainTextEmail("CONTACT_NOTIFICATION", snapshot, snapshot.contactNotificationRecipient(), subject, body);
+    }
+
+    @Override
+    public void sendContactAutoReplyEmail(String to, String customerName) {
+        EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
+        if (!snapshot.emailEnabled() || !snapshot.contactAutoReplyEnabled()) {
+            return;
+        }
+        validateSnapshotForSending(snapshot);
+        String subject = snapshot.contactAutoReplySubject();
+        if (subject == null || subject.isBlank()) {
+            subject = "We received your message";
+        }
+        String bodyTemplate = snapshot.contactAutoReplyBody();
+        String body = (bodyTemplate == null || bodyTemplate.isBlank())
+            ? "Hello {{name}},\n\nThank you for contacting us. Our team has received your message and will respond soon.\n\nBest regards,\n{{siteName}}"
+            : bodyTemplate;
+        body = body
+            .replace("{{name}}", (customerName == null || customerName.isBlank()) ? "Customer" : customerName)
+            .replace("{{siteName}}", snapshot.siteName() == null ? "E-CNC" : snapshot.siteName());
+        sendPlainTextEmail("CONTACT_AUTO_REPLY", snapshot, to, subject, body);
+    }
+
+    @Override
+    public EmailSettingsSnapshot getEmailSettingsSnapshot() {
+        SystemSetting settings = getOrCreateSettings();
+        return new EmailSettingsSnapshot(
+            settings.isEmailEnabled(),
+            settings.getSiteName(),
+            settings.getSupportEmail(),
+            settings.getSmtpHost(),
+            settings.getSmtpPort(),
+            settings.getSmtpUsername(),
+            settingsCrypto.decrypt(settings.getSmtpPasswordEncrypted()),
+            settings.getSmtpFromEmail(),
+            settings.getSmtpFromName(),
+            settings.isSmtpAuthEnabled(),
+            settings.isSmtpStartTlsEnabled(),
+            settings.isSmtpSslEnabled(),
+            settings.isContactNotificationEnabled(),
+            settings.getContactNotificationRecipient(),
+            settings.isContactAutoReplyEnabled(),
+            settings.getContactAutoReplySubject(),
+            settings.getContactAutoReplyBody()
+        );
+    }
+
+    private void sendPlainTextEmail(String type, EmailSettingsSnapshot snapshot, String to, String subject, String body) {
+        JavaMailSenderImpl sender = new JavaMailSenderImpl();
+        sender.setHost(snapshot.smtpHost());
+        sender.setPort(snapshot.smtpPort() == null ? 587 : snapshot.smtpPort());
+        sender.setUsername(snapshot.smtpUsername());
+        sender.setPassword(snapshot.smtpPassword());
+
+        Properties props = sender.getJavaMailProperties();
+        props.put("mail.transport.protocol", "smtp");
+        props.put("mail.smtp.auth", String.valueOf(snapshot.smtpAuthEnabled()));
+        props.put("mail.smtp.starttls.enable", String.valueOf(snapshot.smtpStartTlsEnabled()));
+        props.put("mail.smtp.ssl.enable", String.valueOf(snapshot.smtpSslEnabled()));
+        props.put("mail.debug", "false");
+
+        try {
+            var message = sender.createMimeMessage();
+            var helper = new MimeMessageHelper(message, false, "UTF-8");
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(body, false);
+            if (snapshot.smtpFromName() != null && !snapshot.smtpFromName().isBlank()) {
+                helper.setFrom(snapshot.smtpFromEmail(), snapshot.smtpFromName());
+            } else {
+                helper.setFrom(snapshot.smtpFromEmail());
+            }
+            if (snapshot.supportEmail() != null && !snapshot.supportEmail().isBlank()) {
+                helper.setReplyTo(snapshot.supportEmail());
+            }
+            sender.send(message);
+            recordEmailLog(type, "SUCCESS", to, subject, null);
+        } catch (Exception exception) {
+            recordEmailLog(type, "FAILED", to, subject, exception.getMessage());
+            throw new BadRequestException("Unable to send email with the current SMTP configuration");
+        }
+    }
+
+    private void recordEmailLog(String type, String status, String recipient, String subject, String errorMessage) {
+        emailDispatchLogRepository.save(EmailDispatchLog.builder()
+            .type(type)
+            .status(status)
+            .recipient(recipient)
+            .subject(subject)
+            .errorMessage(trimToNull(errorMessage))
+            .build());
+    }
+
+    private EmailDispatchLogResponse toEmailLogResponse(EmailDispatchLog entity) {
+        return EmailDispatchLogResponse.builder()
+            .id(entity.getId())
+            .type(entity.getType())
+            .status(entity.getStatus())
+            .recipient(entity.getRecipient())
+            .subject(entity.getSubject())
+            .errorMessage(entity.getErrorMessage())
+            .createdAt(entity.getCreatedAt())
+            .build();
+    }
+
+    private void validateEmailSettings(SystemSettingsRequest request) {
+        if (!request.isEmailEnabled()) {
+            return;
+        }
+        if (isBlank(request.getSmtpHost()) || request.getSmtpPort() == null || isBlank(request.getSmtpFromEmail())) {
+            throw new BadRequestException("SMTP host, port, and from email are required when email is enabled");
+        }
+        if (request.isSmtpAuthEnabled() && isBlank(request.getSmtpUsername())) {
+            throw new BadRequestException("SMTP username is required when SMTP authentication is enabled");
+        }
+    }
+
+    private void validateSnapshotForSending(EmailSettingsSnapshot snapshot) {
+        if (!snapshot.emailEnabled()) {
+            throw new BadRequestException("Email sending is currently disabled in system settings");
+        }
+        if (isBlank(snapshot.smtpHost()) || snapshot.smtpPort() == null || isBlank(snapshot.smtpFromEmail())) {
+            throw new BadRequestException("SMTP settings are incomplete. Please configure host, port, and from email first.");
+        }
+        if (snapshot.smtpAuthEnabled() && (isBlank(snapshot.smtpUsername()) || isBlank(snapshot.smtpPassword()))) {
+            throw new BadRequestException("SMTP username and password are required when authentication is enabled");
+        }
+    }
+
+    private SystemSetting getOrCreateSettings() {
+        return repository.findAll().stream().findFirst().orElseGet(() -> repository.save(SystemSetting.builder()
+            .siteName("E-CNC")
+            .supportEmail(null)
+            .defaultLanguage("en")
+            .emailEnabled(false)
+            .smtpPort(587)
+            .smtpFromName("E-CNC")
+            .smtpAuthEnabled(true)
+            .smtpStartTlsEnabled(true)
+            .smtpSslEnabled(false)
+            .contactNotificationEnabled(false)
+                .contactAutoReplyEnabled(false)
+                .contactAutoReplySubject("We received your message")
+                .contactAutoReplyBody("Hello {{name}},\\n\\nThank you for contacting us. Our team has received your message and will respond soon.\\n\\nBest regards,\\n{{siteName}}")
+            .build()));
+    }
+
+    private SystemSettingsResponse toResponse(SystemSetting settings) {
+        return SystemSettingsResponse.builder()
+            .id(settings.getId())
+            .siteName(settings.getSiteName())
+            .supportEmail(settings.getSupportEmail())
+            .defaultLanguage(settings.getDefaultLanguage())
+            .emailEnabled(settings.isEmailEnabled())
+            .smtpHost(settings.getSmtpHost())
+            .smtpPort(settings.getSmtpPort())
+            .smtpUsername(settings.getSmtpUsername())
+            .smtpPasswordConfigured(settings.getSmtpPasswordEncrypted() != null && !settings.getSmtpPasswordEncrypted().isBlank())
+            .smtpFromEmail(settings.getSmtpFromEmail())
+            .smtpFromName(settings.getSmtpFromName())
+            .smtpAuthEnabled(settings.isSmtpAuthEnabled())
+            .smtpStartTlsEnabled(settings.isSmtpStartTlsEnabled())
+            .smtpSslEnabled(settings.isSmtpSslEnabled())
+            .contactNotificationEnabled(settings.isContactNotificationEnabled())
+            .contactNotificationRecipient(settings.getContactNotificationRecipient())
+            .contactAutoReplyEnabled(settings.isContactAutoReplyEnabled())
+            .contactAutoReplySubject(settings.getContactAutoReplySubject())
+            .contactAutoReplyBody(settings.getContactAutoReplyBody())
+            .updatedAt(settings.getUpdatedAt())
+            .build();
+    }
+
+    private String trimToNull(String value) {
+        return isBlank(value) ? null : value.trim();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+}

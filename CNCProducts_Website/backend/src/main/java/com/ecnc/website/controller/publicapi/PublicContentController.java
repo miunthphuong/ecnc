@@ -5,6 +5,8 @@ import com.ecnc.website.dto.common.PagedResponse;
 import com.ecnc.website.dto.content.BlogPostResponse;
 import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactResponse;
+import com.ecnc.website.dto.content.ContactSubmissionRequest;
+import com.ecnc.website.dto.content.ContactSubmissionResponse;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioResponse;
 import com.ecnc.website.dto.content.QAResponse;
@@ -12,16 +14,22 @@ import com.ecnc.website.dto.content.ServiceResponse;
 import com.ecnc.website.service.BlogPostService;
 import com.ecnc.website.service.ClientService;
 import com.ecnc.website.service.ContactService;
+import com.ecnc.website.service.ContactSubmissionService;
 import com.ecnc.website.service.PageService;
 import com.ecnc.website.service.PortfolioService;
 import com.ecnc.website.service.QAService;
 import com.ecnc.website.service.ServiceCatalogService;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,6 +44,7 @@ public class PublicContentController {
     private final ClientService clientService;
     private final QAService qaService;
     private final ContactService contactService;
+    private final ContactSubmissionService contactSubmissionService;
 
     @GetMapping("/pages/{slug}")
     public ApiResponse<PageResponse> getPage(@PathVariable String slug) {
@@ -91,5 +100,11 @@ public class PublicContentController {
     @GetMapping("/contacts")
     public ApiResponse<List<ContactResponse>> getContacts() {
         return ApiResponse.success(contactService.findAll());
+    }
+
+    @PostMapping("/contact-submissions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<ContactSubmissionResponse> submitContact(@Valid @RequestBody ContactSubmissionRequest request) {
+        return ApiResponse.success(contactSubmissionService.submit(request), "Your message has been received. We will get back to you shortly.");
     }
 }

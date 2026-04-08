@@ -11,4 +11,5 @@ export const contentService = {
   getClients: async () => unwrap(await api.get('/api/public/clients')),
   getQa: async () => unwrap(await api.get('/api/public/qa')),
   getContacts: async () => unwrap(await api.get('/api/public/contacts')),
+  submitContact: async (data) => unwrap(await api.post('/api/public/contact-submissions', data)),
 };

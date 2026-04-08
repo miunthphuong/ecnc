@@ -26,6 +26,8 @@ app:
   jwt:
     secret: ${JWT_SECRET:change-me-to-a-long-random-secret-key-please-replace}
     expiration-ms: 86400000
+  settings:
+    encryption-secret: ${SETTINGS_ENCRYPTION_SECRET:change-me-settings-secret-at-least-32-chars}
   upload:
     dir: ${UPLOAD_DIR:uploads}
   cors:

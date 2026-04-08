@@ -4,8 +4,13 @@ import SectionHeading from '../components/SectionHeading';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { contentService } from '../services/contentService';
 
+const INITIAL_FORM = { name: '', email: '', company: '', phone: '', subject: '', message: '' };
+
 export default function ContactPage() {
   const [contacts, setContacts] = useState(null);
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [submitState, setSubmitState] = useState('idle'); // idle | loading | success | error
+  const [errorMessage, setErrorMessage] = useState('');
 
   usePageMeta({
     title: 'Contact | E-CNC',
@@ -16,17 +21,40 @@ export default function ContactPage() {
     contentService.getContacts().then(setContacts).catch(() => setContacts([]));
   }, []);
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitState('loading');
+    setErrorMessage('');
+    try {
+      await contentService.submitContact(form);
+      setSubmitState('success');
+      setForm(INITIAL_FORM);
+    } catch (err) {
+      setSubmitState('error');
+      setErrorMessage(err?.response?.data?.message || 'Something went wrong. Please try again.');
+    }
+  };
+
   if (!contacts) {
     return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading contact information" /></div>;
   }
 
+  const primaryContact = contacts[0];
+
   return (
     <div className="page-enter page-shell">
+
+      {/* ── Hero panel ── */}
       <section className="section-reveal rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
         <SectionHeading
           eyebrow="Contact"
           title="Bring a project, drawing package, or production requirement into review."
-          description="Contact information is managed through the admin panel and rendered directly from the API."
+          description="Our team responds within one business day for prototypes through full production runs."
           tone="light"
         />
 
@@ -46,28 +74,229 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <div className="section-gap grid gap-6 lg:grid-cols-2">
-        {contacts.map((contact) => (
-          <div key={contact.id} className="section-reveal lift-card rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Contact Record</p>
-            <div className="mt-6 grid gap-4 text-sm text-steel">
-              <p><strong>Email:</strong> {contact.email}</p>
-              <p><strong>Phone:</strong> {contact.phone}</p>
-              <p><strong>Address:</strong> {contact.address}</p>
-              <p><strong>Hours:</strong> {contact.workingHours}</p>
-              <p><strong>Map:</strong> {contact.mapEmbedUrl}</p>
+      {/* ── Contact info + Form ── */}
+      <div className="section-gap grid gap-8 lg:grid-cols-5">
+
+        {/* Contact info sidebar */}
+        {primaryContact && (
+          <aside className="section-reveal lg:col-span-2">
+            <div className="sticky top-28 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+              <p className="eyebrow-label text-ember">Get in touch</p>
+
+              <ul className="mt-6 space-y-5 text-sm text-steel">
+                {primaryContact.email && (
+                  <li className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mist text-ink">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">Email</p>
+                      <a href={`mailto:${primaryContact.email}`} className="mt-0.5 break-all font-medium text-ink hover:text-ember transition-colors">
+                        {primaryContact.email}
+                      </a>
+                    </div>
+                  </li>
+                )}
+                {primaryContact.phone && (
+                  <li className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mist text-ink">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">Phone</p>
+                      <a href={`tel:${primaryContact.phone.replace(/[^\d+]/g, '')}`} className="mt-0.5 font-medium text-ink hover:text-ember transition-colors">
+                        {primaryContact.phone}
+                      </a>
+                    </div>
+                  </li>
+                )}
+                {primaryContact.address && (
+                  <li className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mist text-ink">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">Address</p>
+                      <p className="mt-0.5 font-medium text-ink">{primaryContact.address}</p>
+                    </div>
+                  </li>
+                )}
+                {primaryContact.workingHours && (
+                  <li className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mist text-ink">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">Working Hours</p>
+                      <p className="mt-0.5 font-medium text-ink">{primaryContact.workingHours}</p>
+                    </div>
+                  </li>
+                )}
+              </ul>
+
+              <div className="mt-8 flex flex-col gap-3">
+                {primaryContact.email && (
+                  <a href={`mailto:${primaryContact.email}`} className="flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white transition-opacity hover:opacity-80">
+                    Send Email
+                  </a>
+                )}
+                {primaryContact.phone && (
+                  <a href={`tel:${primaryContact.phone.replace(/[^\d+]/g, '')}`} className="flex items-center justify-center gap-2 rounded-full border border-ink px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-white">
+                    Call Now
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href={`mailto:${contact.email}`} className="rounded-full bg-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-white">
-                Send Email
-              </a>
-              <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                Call Now
-              </a>
-            </div>
+          </aside>
+        )}
+
+        {/* Contact form */}
+        <div className={`section-reveal ${primaryContact ? 'lg:col-span-3' : 'lg:col-span-5'}`}>
+          <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+            <p className="eyebrow-label text-ember">Send a message</p>
+            <h2 className="mt-2 text-2xl font-bold text-ink">Tell us about your project</h2>
+            <p className="mt-1 text-sm text-steel">Fill in the form below and our team will review your requirements and respond promptly.</p>
+
+            {submitState === 'success' ? (
+              <div className="mt-8 rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
+                  <svg className="h-7 w-7 text-green-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-bold text-green-800">Message sent!</h3>
+                <p className="mt-1 text-sm text-green-700">Thank you for reaching out. We will get back to you within one business day.</p>
+                <button
+                  onClick={() => setSubmitState('idle')}
+                  className="mt-5 rounded-full bg-ink px-5 py-2 text-xs font-bold uppercase tracking-wide text-white hover:opacity-80"
+                >
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-7 grid gap-5" noValidate>
+                {/* Row 1: Name + Email */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="cf-name" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                      Full Name <span className="text-ember">*</span>
+                    </label>
+                    <input
+                      id="cf-name"
+                      name="name"
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder="John Smith"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-email" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                      Email Address <span className="text-ember">*</span>
+                    </label>
+                    <input
+                      id="cf-email"
+                      name="email"
+                      type="email"
+                      required
+                      value={form.email}
+                      onChange={handleChange}
+                      placeholder="john@company.com"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 2: Company + Phone */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="cf-company" className="block text-xs font-bold uppercase tracking-wide text-ink/60">Company</label>
+                    <input
+                      id="cf-company"
+                      name="company"
+                      type="text"
+                      value={form.company}
+                      onChange={handleChange}
+                      placeholder="Acme Corp"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-phone" className="block text-xs font-bold uppercase tracking-wide text-ink/60">Phone</label>
+                    <input
+                      id="cf-phone"
+                      name="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={handleChange}
+                      placeholder="+1 555 000 0000"
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    />
+                  </div>
+                </div>
+
+                {/* Subject */}
+                <div>
+                  <label htmlFor="cf-subject" className="block text-xs font-bold uppercase tracking-wide text-ink/60">Subject</label>
+                  <input
+                    id="cf-subject"
+                    name="subject"
+                    type="text"
+                    value={form.subject}
+                    onChange={handleChange}
+                    placeholder="e.g. 5-axis milling quote for aerospace bracket"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                  />
+                </div>
+
+                {/* Message */}
+                <div>
+                  <label htmlFor="cf-message" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                    Message <span className="text-ember">*</span>
+                  </label>
+                  <textarea
+                    id="cf-message"
+                    name="message"
+                    required
+                    rows={5}
+                    value={form.message}
+                    onChange={handleChange}
+                    placeholder="Describe your part, material, tolerances, quantity, and target delivery..."
+                    className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                  />
+                </div>
+
+                {submitState === 'error' && (
+                  <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>
+                )}
+
+                <div className="flex items-center justify-between gap-4">
+                  <p className="text-xs text-steel">Fields marked <span className="text-ember font-bold">*</span> are required.</p>
+                  <button
+                    type="submit"
+                    disabled={submitState === 'loading'}
+                    className="rounded-full bg-ember px-7 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-sm transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {submitState === 'loading' ? 'Sending…' : 'Send Message'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   );
 }
+

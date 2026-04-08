@@ -10,6 +10,7 @@ import com.ecnc.website.dto.content.ClientRequest;
 import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactRequest;
 import com.ecnc.website.dto.content.ContactResponse;
+import com.ecnc.website.dto.content.ContactSubmissionResponse;
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioRequest;
@@ -24,14 +25,17 @@ import com.ecnc.website.service.BlogPostService;
 import com.ecnc.website.service.CategoryService;
 import com.ecnc.website.service.ClientService;
 import com.ecnc.website.service.ContactService;
+import com.ecnc.website.service.ContactSubmissionService;
 import com.ecnc.website.service.PageService;
 import com.ecnc.website.service.PortfolioService;
 import com.ecnc.website.service.QAService;
 import com.ecnc.website.service.ServiceCatalogService;
 import com.ecnc.website.service.UserService;
 import jakarta.validation.Valid;
+import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,6 +60,7 @@ public class AdminContentController {
     private final ClientService clientService;
     private final QAService qaService;
     private final ContactService contactService;
+    private final ContactSubmissionService contactSubmissionService;
 
     @GetMapping("/users")
     public ApiResponse<List<UserResponse>> getUsers() {
@@ -295,5 +300,28 @@ public class AdminContentController {
     public ApiResponse<Void> deleteContact(@PathVariable Long id) {
         contactService.delete(id);
         return ApiResponse.success(null, "Contact deleted successfully");
+    }
+
+    @GetMapping("/contact-submissions")
+    public ApiResponse<PagedResponse<ContactSubmissionResponse>> getContactSubmissions(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) String q,
+        @RequestParam(required = false) Boolean read,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to
+    ) {
+        return ApiResponse.success(contactSubmissionService.findAll(page, size, q, read, from, to));
+    }
+
+    @PutMapping("/contact-submissions/{id}/read")
+    public ApiResponse<ContactSubmissionResponse> markSubmissionRead(@PathVariable Long id) {
+        return ApiResponse.success(contactSubmissionService.markRead(id), "Submission marked as read");
+    }
+
+    @DeleteMapping("/contact-submissions/{id}")
+    public ApiResponse<Void> deleteSubmission(@PathVariable Long id) {
+        contactSubmissionService.delete(id);
+        return ApiResponse.success(null, "Submission deleted successfully");
     }
 }
