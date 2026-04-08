@@ -39,6 +39,12 @@ Or use the project script (loads `.env` automatically):
 ./scripts/backend-run.sh
 ```
 
+If backend is already running or you hit startup conflicts on port `8080`, use:
+
+```bash
+./scripts/backend-restart.sh
+```
+
 Profiles:
 
 - `local` (default) uses file-based H2 for zero-setup local development
