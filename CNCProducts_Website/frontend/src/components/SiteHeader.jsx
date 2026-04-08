@@ -1,6 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -40,6 +41,7 @@ export default function SiteHeader() {
           >
             Admin
           </Link>
+          <LanguageSwitcher />
         </nav>
 
         <button className="md:hidden" onClick={() => setIsOpen((value) => !value)}>
@@ -58,6 +60,9 @@ export default function SiteHeader() {
             <Link to="/admin/login" onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-ember">
               Admin
             </Link>
+            <div className="pt-2">
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       )}

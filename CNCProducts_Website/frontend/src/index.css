@@ -177,6 +177,43 @@ img {
 .stagger-item:nth-child(5) { animation-delay: 240ms; }
 .stagger-item:nth-child(6) { animation-delay: 290ms; }
 
+.lang-switcher-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lang-switcher {
+  border-radius: 9999px;
+  border: 1px solid rgba(8, 17, 31, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--brand-ink);
+  text-transform: uppercase;
+}
+
+.lang-switcher:focus {
+  outline: 2px solid rgba(177, 77, 47, 0.35);
+  outline-offset: 2px;
+}
+
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-logo-link,
+.goog-te-gadget span,
+.goog-te-gadget-simple {
+  display: none !important;
+}
+
 @media (min-width: 1024px) {
   .page-shell {
     padding-left: 2.5rem;
