@@ -21,17 +21,38 @@ export default function BlogPage() {
     return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading blog posts" /></div>;
   }
 
+  const [featured, ...restPosts] = posts;
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <SectionHeading eyebrow="Blog" title="Operational insight for better CNC decisions." description="Article cards and detail pages are generated from backend content rather than static frontend data." />
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
-        {posts.map((post) => (
-          <Link key={post.id} to={`/blog/${post.slug}`} className="overflow-hidden rounded-[2rem] bg-white shadow-card">
-            <img src={post.coverImageUrl} alt={post.title} className="h-56 w-full object-cover" />
-            <div className="p-7">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{post.categoryName}</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold">{post.title}</h3>
-              <p className="mt-4 text-sm leading-7 text-steel">{post.excerpt}</p>
+      <section className="rounded-[2.6rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+        <SectionHeading
+          eyebrow="Journal"
+          title="Operational insight for better CNC decisions."
+          description="Editorial-format posts maintained in CMS and presented with a publishing-style layout."
+        />
+
+        {featured && (
+          <Link to={`/blog/${featured.slug}`} className="mt-10 grid gap-7 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 lg:grid-cols-[1.1fr_0.9fr]">
+            <img src={featured.coverImageUrl} alt={featured.title} className="h-full min-h-[300px] w-full object-cover" />
+            <div className="p-7 lg:p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Featured Story</p>
+              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-ink">{featured.title}</h2>
+              <p className="mt-4 text-base leading-8 text-steel">{featured.excerpt}</p>
+              <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-ink">Read full article</p>
+            </div>
+          </Link>
+        )}
+      </section>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        {restPosts.map((post, index) => (
+          <Link key={post.id} to={`/blog/${post.slug}`} className="group flex gap-4 rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-card transition hover:-translate-y-0.5">
+            <img src={post.coverImageUrl} alt={post.title} className="h-24 w-28 rounded-xl object-cover sm:h-28 sm:w-36" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ember">{post.categoryName} · #{index + 2}</p>
+              <h3 className="mt-2 line-clamp-2 font-display text-xl font-semibold leading-tight text-ink">{post.title}</h3>
+              <p className="mt-2 line-clamp-2 text-sm leading-6 text-steel">{post.excerpt}</p>
             </div>
           </Link>
         ))}

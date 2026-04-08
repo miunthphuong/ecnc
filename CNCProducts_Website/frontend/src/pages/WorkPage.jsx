@@ -38,18 +38,23 @@ export default function WorkPage() {
   if (slug === 'portfolio') {
     return (
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-        <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {state.portfolio.map((item) => (
-            <Link key={item.id} to={`/work/portfolio/${item.slug}`} className="overflow-hidden rounded-[2rem] bg-white shadow-card">
-              <img src={item.coverImageUrl} alt={item.title} className="h-64 w-full object-cover" />
-              <div className="p-7">
-                <h3 className="font-display text-2xl font-semibold">{item.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-steel">{item.solutionSummary}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <section className="overflow-hidden rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+          <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." tone="light" />
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            {state.portfolio.map((item, index) => (
+              <Link key={item.id} to={`/work/portfolio/${item.slug}`} className={`overflow-hidden rounded-[1.8rem] border border-white/10 ${index === 0 ? 'lg:col-span-2' : ''}`}>
+                <div className={`grid ${index === 0 ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
+                  <img src={item.coverImageUrl} alt={item.title} className={`w-full object-cover ${index === 0 ? 'h-full min-h-[280px]' : 'h-56'}`} />
+                  <div className="bg-white/5 p-7">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-300">Program</p>
+                    <h3 className="mt-2 font-display text-2xl font-semibold text-white">{item.title}</h3>
+                    <p className="mt-4 text-sm leading-7 text-slate-300">{item.solutionSummary}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     );
   }
@@ -57,17 +62,20 @@ export default function WorkPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
       {state.page ? (
-        <div className="grid gap-10 lg:grid-cols-[1fr_0.8fr]">
+        <section className="grid gap-10 rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:grid-cols-[1fr_0.8fr] lg:p-10">
           <div>
             <SectionHeading eyebrow="Our Work" title={state.page.title} description={state.page.metaDescription} />
             <div className="prose-content mt-8 text-steel">
               <p>{state.page.content}</p>
             </div>
+            <div className="mt-8 inline-flex rounded-full border border-slate-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+              Execution quality in measurable outcomes
+            </div>
           </div>
-          <div className="overflow-hidden rounded-[2rem] bg-white shadow-card">
+          <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50">
             <img src={state.page.heroImageUrl} alt={state.page.title} className="h-full min-h-80 w-full object-cover" />
           </div>
-        </div>
+        </section>
       ) : (
         <p>Content not found.</p>
       )}

@@ -43,45 +43,58 @@ export default function CompanyPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
       {state.page && (
-        <div className="grid gap-10 lg:grid-cols-[1fr_0.8fr]">
-          <div>
-            <SectionHeading eyebrow="Company" title={state.page.title} description={state.page.metaDescription} />
-            <div className="prose-content mt-8 text-steel">
-              <p>{state.page.content}</p>
+        <section className="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-card">
+          <div className="grid gap-8 p-7 lg:grid-cols-[1fr_0.9fr] lg:p-10">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Company</p>
+              <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-ink md:text-5xl">{state.page.title}</h1>
+              <p className="mt-5 text-base leading-8 text-steel">{state.page.metaDescription}</p>
+              <div className="prose-content mt-8 text-steel">
+                <p>{state.page.content}</p>
+              </div>
+              <div className="mt-8 inline-flex rounded-full border border-slate-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                Capability-led manufacturing partner
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50">
+              <img src={state.page.heroImageUrl} alt={state.page.title} className="h-full min-h-80 w-full object-cover" />
             </div>
           </div>
-          <div className="overflow-hidden rounded-[2rem] bg-white shadow-card">
-            <img src={state.page.heroImageUrl} alt={state.page.title} className="h-full min-h-80 w-full object-cover" />
-          </div>
-        </div>
+        </section>
       )}
 
       {slug === 'clients' && (
-        <div>
-          <SectionHeading eyebrow="Company" title="Clients" description="Client relationships rendered dynamically from the API." />
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <section className="rounded-[2.5rem] border border-slate-200 bg-gradient-to-b from-white to-slate-50 p-7 shadow-card lg:p-10">
+          <SectionHeading eyebrow="Company" title="Clients" description="Manufacturing partnerships rendered from CMS with dynamic records." />
+          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {state.clients.map((client) => (
-              <article key={client.id} className="rounded-[2rem] bg-white p-7 shadow-card">
-                <h3 className="font-display text-2xl font-semibold">{client.name}</h3>
-                <p className="mt-4 text-sm leading-7 text-steel">{client.summary}</p>
+              <article key={client.id} className="rounded-[1.6rem] border border-slate-200 bg-white p-6">
+                <img src={client.logoUrl} alt={client.name} className="h-10 w-20 rounded-lg border border-slate-200 bg-slate-50 object-contain p-1.5" />
+                <h3 className="mt-4 font-display text-2xl font-semibold text-ink">{client.name}</h3>
+                <p className="mt-3 text-sm leading-7 text-steel">{client.summary}</p>
               </article>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {slug === 'qa' && (
-        <div>
-          <SectionHeading eyebrow="Company" title="Questions & Answers" description="Common production and process questions maintained from the admin panel." />
+        <section className="rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+          <SectionHeading eyebrow="Company" title="Questions & Answers" description="Common production and process questions maintained from the admin panel." tone="light" />
           <div className="mt-10 space-y-4">
-            {state.qa.map((item) => (
-              <article key={item.id} className="rounded-[2rem] bg-white p-7 shadow-card">
-                <h3 className="font-display text-2xl font-semibold">{item.question}</h3>
-                <p className="mt-4 text-sm leading-7 text-steel">{item.answer}</p>
+            {state.qa.map((item, index) => (
+              <article key={item.id} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-6">
+                <div className="flex items-start gap-4">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300/20 text-xs font-bold text-amber-200">{index + 1}</span>
+                  <div>
+                    <h3 className="font-display text-2xl font-semibold text-white">{item.question}</h3>
+                    <p className="mt-3 text-sm leading-7 text-slate-300">{item.answer}</p>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
