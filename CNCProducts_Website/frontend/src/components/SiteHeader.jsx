@@ -63,7 +63,6 @@ export default function SiteHeader() {
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/contact" className="utility-link inline-flex items-center gap-2"><Mail size={13} /> Contact Us</Link>
-            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -115,10 +114,10 @@ export default function SiteHeader() {
               </NavLink>
             ))}
 
-            <Link to="/admin/login" className="cta-button-secondary">
-              Admin
-            </Link>
-        </nav>
+            <div className="flex items-center gap-3">
+              <LanguageSwitcher />
+            </div>
+          </nav>
 
           <button className="md:hidden text-ink" onClick={() => setIsOpen((value) => !value)}>
             {isOpen ? <X size={22} /> : <Menu size={22} />}
@@ -163,9 +162,9 @@ export default function SiteHeader() {
                 {link.label}
               </NavLink>
             ))}
-            <Link to="/admin/login" onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-ember">
-              Admin
-            </Link>
+            <div className="pt-2">
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       )}
