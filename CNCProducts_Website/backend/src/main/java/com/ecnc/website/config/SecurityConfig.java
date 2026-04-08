@@ -38,6 +38,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/public/**", "/api/admin/auth/login", "/uploads/**", "/actuator/health/**", "/actuator/info").permitAll()
+                .requestMatchers("/api/admin/system-settings/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/contacts/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 .anyRequest().authenticated()

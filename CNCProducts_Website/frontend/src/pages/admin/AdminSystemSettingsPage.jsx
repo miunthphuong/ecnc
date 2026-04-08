@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 
 const INITIAL_FORM = {
@@ -35,6 +37,7 @@ function ToggleField({ label, checked, onChange, helper }) {
 }
 
 export default function AdminSystemSettingsPage() {
+  const { role } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -47,6 +50,10 @@ export default function AdminSystemSettingsPage() {
   const [logsPage, setLogsPage] = useState(0);
   const [logsTotalPages, setLogsTotalPages] = useState(0);
   const [logsLoading, setLogsLoading] = useState(false);
+
+  if (role !== 'ADMIN') {
+    return <Navigate to="/admin" replace />;
+  }
 
   useEffect(() => {
     async function loadSettings() {

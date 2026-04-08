@@ -6,6 +6,9 @@ import { adminNavigation } from '../utils/adminSchemas';
 export default function AdminSidebar() {
   const navigate = useNavigate();
   const { logout, username, role } = useAuth();
+  const mainNavigation = adminNavigation.filter((item) => !item.adminOnly);
+  const restrictedNavigation = adminNavigation.filter((item) => item.adminOnly);
+  const isAdmin = role === 'ADMIN';
 
   return (
     <aside className="flex h-full flex-col justify-between rounded-[2rem] bg-ink p-6 text-white">
@@ -19,11 +22,26 @@ export default function AdminSidebar() {
           <NavLink to="/admin" end className={({ isActive }) => `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
             <LayoutDashboard size={18} /> Dashboard
           </NavLink>
-          {adminNavigation.map((item) => (
+          {mainNavigation.map((item) => (
             <NavLink key={item.key} to={`/admin/${item.key}`} className={({ isActive }) => `block rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
               {item.label}
             </NavLink>
           ))}
+
+          {isAdmin && restrictedNavigation.length > 0 && (
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <p className="px-4 text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
+                Admin Only
+              </p>
+              <div className="mt-2 space-y-2">
+                {restrictedNavigation.map((item) => (
+                  <NavLink key={item.key} to={`/admin/${item.key}`} className={({ isActive }) => `block rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
       </div>
       <button

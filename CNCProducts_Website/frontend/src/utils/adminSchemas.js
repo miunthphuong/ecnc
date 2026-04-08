@@ -6,11 +6,13 @@ export const adminNavigation = [
   { key: 'portfolio-items', label: 'Portfolio' },
   { key: 'clients', label: 'Clients' },
   { key: 'qa', label: 'Q&A' },
-  { key: 'contacts', label: 'Contacts' },
   { key: 'contact-submissions', label: 'Contact Submissions' },
-  { key: 'system-settings', label: 'System Settings' },
-  { key: 'users', label: 'Users' },
+  { key: 'contacts', label: 'Contacts', adminOnly: true },
+  { key: 'system-settings', label: 'System Settings', adminOnly: true },
+  { key: 'users', label: 'Users', adminOnly: true },
 ];
+
+export const adminOnlyResources = new Set(['contacts', 'users', 'system-settings']);
 
 export const adminSchemas = {
   pages: {
@@ -188,6 +190,7 @@ export const adminSchemas = {
   contacts: {
     title: 'Contacts',
     endpoint: 'contacts',
+    adminOnly: true,
     fields: [
       { name: 'email', label: 'Email', type: 'text' },
       { name: 'phone', label: 'Phone', type: 'text' },
@@ -199,6 +202,7 @@ export const adminSchemas = {
   users: {
     title: 'Users',
     endpoint: 'users',
+    adminOnly: true,
     searchFields: ['username', 'role'],
     listFilter: {
       field: 'role',

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Eye, Pencil, Trash2, Upload } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 import { adminNavigation, adminSchemas, getInitialForm } from '../../utils/adminSchemas';
 
@@ -32,6 +33,7 @@ function toDateLabel(value) {
 export default function AdminResourcePage() {
   const navigate = useNavigate();
   const { resource } = useParams();
+  const { role } = useAuth();
   const schema = adminSchemas[resource];
 
   const [items, setItems] = useState([]);
@@ -61,6 +63,10 @@ export default function AdminResourcePage() {
     setDateFilter('all');
     setCurrentPage(1);
   }, [schema, navigate]);
+
+  if (schema?.adminOnly && role !== 'ADMIN') {
+    return <Navigate to="/admin" replace />;
+  }
 
   useEffect(() => {
     if (!schema) {
