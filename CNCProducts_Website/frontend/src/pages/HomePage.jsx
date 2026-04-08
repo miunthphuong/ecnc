@@ -103,17 +103,50 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-        <div className="grid gap-8 rounded-[2.5rem] bg-ink px-8 py-10 text-white lg:grid-cols-[1fr_1fr] lg:px-12">
-          <div>
-            <SectionHeading eyebrow="Clients" title="Trusted by industrial teams that need dependable machining support." description="Sample clients seeded from the CMS and rendered from the API." />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {state.clients.map((client) => (
-              <div key={client.id} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5">
-                <h3 className="font-display text-xl font-semibold">{client.name}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-300">{client.summary}</p>
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-ink px-8 py-10 text-white lg:px-12">
+          <div className="pointer-events-none absolute -left-28 top-0 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-amber-300/10 blur-3xl" />
+
+          <div className="relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="lg:pr-8">
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-amber-300">Clients</p>
+              <h2 className="font-display text-3xl font-semibold leading-tight text-white md:text-4xl">
+                Trusted by industrial teams that need dependable machining support.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
+                Long-term partnerships built on process stability, transparent engineering communication, and production-ready execution.
+              </p>
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+                  <p className="font-display text-2xl font-semibold text-white">{state.clients.length}</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.14em] text-slate-300">Active Partners</p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+                  <p className="font-display text-2xl font-semibold text-white">24/7</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.14em] text-slate-300">Response Window</p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+                  <p className="font-display text-2xl font-semibold text-white">FAI</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.14em] text-slate-300">Inspection Ready</p>
+                </div>
               </div>
-            ))}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {state.clients.map((client) => (
+                <article key={client.id} className="group rounded-[1.5rem] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.03] p-5 backdrop-blur transition hover:-translate-y-0.5 hover:border-cyan-300/30">
+                  <div className="flex items-center gap-3">
+                    <img src={client.logoUrl} alt={client.name} className="h-10 w-20 rounded-lg border border-white/10 bg-white/90 object-contain p-1.5" />
+                    <h3 className="font-display text-xl font-semibold text-white">{client.name}</h3>
+                  </div>
+                  <p className="mt-4 text-sm leading-7 text-slate-300">{client.summary}</p>
+                  <a href={client.websiteUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-xs font-bold uppercase tracking-[0.16em] text-cyan-300 transition group-hover:text-cyan-200">
+                    Visit profile
+                  </a>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
