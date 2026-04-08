@@ -50,7 +50,7 @@ export default function ContactPage() {
     <div className="page-enter page-shell">
 
       {/* ── Hero panel ── */}
-      <section className="section-reveal rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+      <section className="section-reveal section-panel-dark rounded-[2.5rem] p-7 text-white lg:p-10">
         <SectionHeading
           eyebrow="Contact"
           title="Bring a project, drawing package, or production requirement into review."
@@ -80,7 +80,7 @@ export default function ContactPage() {
         {/* Contact info sidebar */}
         {primaryContact && (
           <aside className="section-reveal lg:col-span-2">
-            <div className="sticky top-28 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+            <div className="sticky top-28 rounded-[2rem] section-panel p-8">
               <p className="eyebrow-label text-ember">Get in touch</p>
 
               <ul className="mt-6 space-y-5 text-sm text-steel">
@@ -161,7 +161,7 @@ export default function ContactPage() {
 
         {/* Contact form */}
         <div className={`section-reveal ${primaryContact ? 'lg:col-span-3' : 'lg:col-span-5'}`}>
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+          <div className="section-panel rounded-[2rem] p-8">
             <p className="eyebrow-label text-ember">Send a message</p>
             <h2 className="mt-2 text-2xl font-bold text-ink">Tell us about your project</h2>
             <p className="mt-1 text-sm text-steel">Fill in the form below and our team will review your requirements and respond promptly.</p>

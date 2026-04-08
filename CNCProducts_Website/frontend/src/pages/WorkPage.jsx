@@ -38,7 +38,7 @@ export default function WorkPage() {
   if (slug === 'portfolio') {
     return (
       <div className="page-enter page-shell">
-        <section className="section-reveal overflow-hidden rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+        <section className="section-reveal section-panel-dark overflow-hidden rounded-[2.5rem] p-7 text-white lg:p-10">
           <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." tone="light" />
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             {state.portfolio.map((item, index) => (
@@ -67,7 +67,7 @@ export default function WorkPage() {
   return (
     <div className="page-enter page-shell">
       {state.page ? (
-        <section className="section-reveal grid gap-10 rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:grid-cols-[1fr_0.8fr] lg:p-10">
+        <section className="section-reveal section-panel grid gap-10 rounded-[2.5rem] p-7 lg:grid-cols-[1fr_0.8fr] lg:p-10">
           <div>
             <SectionHeading eyebrow="Our Work" title={state.page.title} description={state.page.metaDescription} />
             <div className="prose-content mt-8 text-steel">

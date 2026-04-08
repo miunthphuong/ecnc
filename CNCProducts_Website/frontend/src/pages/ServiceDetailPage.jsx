@@ -27,7 +27,7 @@ export default function ServiceDetailPage() {
 
   return (
     <div className="page-enter page-shell">
-      <section className="section-reveal overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-card">
+      <section className="section-reveal section-panel overflow-hidden rounded-[2.5rem]">
         <div className="grid gap-8 p-7 lg:grid-cols-[0.95fr_1.05fr] lg:p-10">
           <div className="order-2 lg:order-1">
             <p className="eyebrow-label text-ember">Service</p>
@@ -49,8 +49,8 @@ export default function ServiceDetailPage() {
               <p>{service.description}</p>
             </div>
 
-            <div className="mt-8 rounded-2xl bg-ink px-6 py-5">
-              <p className="text-xs font-bold uppercase tracking-[0.15em] text-amber-300">Service Promise</p>
+            <div className="mt-8 section-panel-dark rounded-2xl px-6 py-5">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-sand">Service Promise</p>
               <p className="mt-3 text-sm leading-7 text-slate-300">
                 Practical engineering communication, realistic delivery commitments, and repeatable machining discipline.
               </p>

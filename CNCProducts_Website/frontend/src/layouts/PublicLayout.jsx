@@ -6,7 +6,7 @@ export default function PublicLayout() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main>
+      <main className="public-main">
         <Outlet />
       </main>
       <SiteFooter />

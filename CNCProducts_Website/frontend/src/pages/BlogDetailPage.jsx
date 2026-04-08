@@ -28,7 +28,7 @@ export default function BlogDetailPage() {
 
   return (
     <article className="page-enter page-shell max-w-5xl">
-      <header className="section-reveal rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+      <header className="section-reveal section-panel rounded-[2.5rem] p-7 lg:p-10">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ember">{post.categoryName}</span>
           <span className="rounded-full border border-slate-300 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Manufacturing Journal</span>
@@ -41,7 +41,7 @@ export default function BlogDetailPage() {
         <img src={post.coverImageUrl} alt={post.title} className="h-full min-h-[320px] w-full object-cover" />
       </div>
 
-      <div className="prose-content reading-panel mt-10 rounded-[2rem] border border-slate-200 bg-white p-8 text-steel shadow-card lg:p-10">
+      <div className="prose-content reading-panel section-panel mt-10 rounded-[2rem] p-8 text-steel lg:p-10">
         <p>{post.content}</p>
       </div>
     </article>

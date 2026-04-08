@@ -28,7 +28,7 @@ export default function PortfolioDetailPage() {
 
   return (
     <div className="page-enter page-shell">
-      <section className="section-reveal rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+      <section className="section-reveal section-panel rounded-[2.5rem] p-7 lg:p-10">
         <SectionHeading eyebrow="Portfolio" title={item.title} description={item.challengeSummary} />
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -52,11 +52,11 @@ export default function PortfolioDetailPage() {
               <p>{item.description}</p>
             </div>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <div className="lift-card rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
+              <div className="lift-card rounded-[1.6rem] grid-card p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Challenge</p>
                 <p className="mt-4 text-sm leading-7 text-steel">{item.challengeSummary}</p>
               </div>
-              <div className="lift-card rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
+              <div className="lift-card rounded-[1.6rem] grid-card p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Solution</p>
                 <p className="mt-4 text-sm leading-7 text-steel">{item.solutionSummary}</p>
               </div>
