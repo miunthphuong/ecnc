@@ -217,16 +217,14 @@ export default function AdminResourcePage() {
   const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[0.95fr_1.05fr]">
+    <div className="space-y-8">
+      {/* Search and List Section */}
       <div>
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Content Manager</p>
             <h1 className="mt-3 font-display text-4xl font-semibold text-ink">{schema.title}</h1>
           </div>
-          <button onClick={beginCreate} className="rounded-full border border-ink px-5 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-            New Item
-          </button>
         </div>
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -277,7 +275,7 @@ export default function AdminResourcePage() {
         {loading ? (
           <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-steel">Loading items...</p>
         ) : (
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {pagedItems.map((item) => (
               <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : 'border-slate-200 bg-white'}`}>
                 <div>
@@ -300,7 +298,7 @@ export default function AdminResourcePage() {
             {filteredItems.length === 0 && <p className="text-steel">No items found.</p>}
 
             {filteredItems.length > pageSize && (
-              <div className="mt-4 flex items-center justify-center gap-3">
+              <div className="col-span-full mt-4 flex items-center justify-center gap-3">
                 <button
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
@@ -322,6 +320,7 @@ export default function AdminResourcePage() {
         )}
       </div>
 
+      {/* Add New Item Section */}
       <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{selectedId ? 'Edit' : 'Create'}</p>
         <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{selectedId ? 'Update item' : 'Add new item'}</h2>
@@ -386,16 +385,17 @@ export default function AdminResourcePage() {
             </div>
           </div>
         )}
+      </div>
 
-        <div className="mt-10 border-t border-slate-200 pt-6">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-steel">Quick Navigation</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {adminNavigation.map((item) => (
-              <button key={item.key} onClick={() => navigate(`/admin/${item.key}`)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-steel">
-                {item.label}
-              </button>
-            ))}
-          </div>
+      {/* Quick Navigation */}
+      <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Quick Navigation</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {adminNavigation.map((item) => (
+            <button key={item.key} onClick={() => navigate(`/admin/${item.key}`)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-steel">
+              {item.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>
