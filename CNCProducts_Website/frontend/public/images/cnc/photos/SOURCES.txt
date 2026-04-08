@@ -10,15 +10,15 @@ cnc-photo-09.jpg https://upload.wikimedia.org/wikipedia/commons/8/87/Miniature_m
 cnc-photo-10.jpg https://upload.wikimedia.org/wikipedia/commons/8/8c/Kent_USA_MACHINING_CENTER_KVR-4020A.jpg
 cnc-photo-11.jpg https://upload.wikimedia.org/wikipedia/commons/9/9f/Double_side_horizontal_cnc_milling_machine_6.jpg
 cnc-photo-12.jpg https://upload.wikimedia.org/wikipedia/commons/a/a6/Kent_USA_CNC_Bed_Mill_TW-32Qi.jpg
-cnc-photo-13.jpg duplicated-from cnc-photo-01.jpg
-cnc-photo-14.jpg duplicated-from cnc-photo-02.jpg
-cnc-photo-15.jpg duplicated-from cnc-photo-03.jpg
-cnc-photo-16.jpg duplicated-from cnc-photo-04.jpg
-cnc-photo-17.jpg duplicated-from cnc-photo-05.jpg
-cnc-photo-18.jpg duplicated-from cnc-photo-06.jpg
-cnc-photo-19.jpg duplicated-from cnc-photo-07.jpg
-cnc-photo-20.jpg duplicated-from cnc-photo-08.jpg
-cnc-photo-21.jpg duplicated-from cnc-photo-09.jpg
-cnc-photo-22.jpg duplicated-from cnc-photo-10.jpg
-cnc-photo-23.jpg duplicated-from cnc-photo-11.jpg
-cnc-photo-24.jpg duplicated-from cnc-photo-12.jpg
+cnc-photo-13.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/3D_Printshow_2014_London_-_Roland_DG_monoFab_SRM-20_Desktop_CNC_milling_machine_%28inside%29_%2815150501402%29.jpg/1920px-3D_Printshow_2014_London_-_Roland_DG_monoFab_SRM-20_Desktop_CNC_milling_machine_%28inside%29_%2815150501402%29.jpg
+cnc-photo-14.jpg https://upload.wikimedia.org/wikipedia/commons/a/af/Kent_USA_CNC_Knee_Mill_KTM-3VSF.jpg
+cnc-photo-15.jpg https://upload.wikimedia.org/wikipedia/commons/b/b5/Vertical-milling-machining-centre-TH5650-and-dynamometer.jpg
+cnc-photo-16.jpg https://upload.wikimedia.org/wikipedia/commons/b/bd/CNC_milling_machine.jpg
+cnc-photo-17.jpg https://upload.wikimedia.org/wikipedia/commons/d/d0/Double_side_horizontal_cnc_milling_machine_4.jpg
+cnc-photo-18.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/CNC_Mill_2.jpg/1920px-CNC_Mill_2.jpg
+cnc-photo-19.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/EGU-Metall_CNC-Fr%C3%A4sen_mit_Roboterautomatisierung.jpg/1920px-EGU-Metall_CNC-Fr%C3%A4sen_mit_Roboterautomatisierung.jpg
+cnc-photo-20.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Milling_machines_in_the_Xcentric_Ripper_Int._factory.jpg/1920px-Milling_machines_in_the_Xcentric_Ripper_Int._factory.jpg
+cnc-photo-21.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Supermax_Milling_Machine.JPG/1920px-Supermax_Milling_Machine.JPG
+cnc-photo-22.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Concave_milling_with_rotary_table_results.jpg/1920px-Concave_milling_with_rotary_table_results.jpg
+cnc-photo-23.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/DeckelMaho-DMU50e-MachiningCenter.jpg/1920px-DeckelMaho-DMU50e-MachiningCenter.jpg
+cnc-photo-24.jpg https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Sharp_3_Axis_Vertical_Mill_CNC_Converted.jpg/1920px-Sharp_3_Axis_Vertical_Mill_CNC_Converted.jpg

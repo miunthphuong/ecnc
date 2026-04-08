@@ -76,25 +76,25 @@ public class DataSeeder {
             "about-us",
             "About Us",
             "E-CNC combines engineering rigor with dependable CNC milling execution for industrial parts, fixtures, and repeatable production programs.",
-            cncImage("cnc milling machine shop", 11)
+            photo(19)
         );
         upsertPage(
             "why-e-cnc",
             "Why E-CNC",
             "We balance technical investigation, transparent communication, and process stability to reduce risk from prototype to release.",
-            cncImage("cnc spindle cutting metal", 12)
+            photo(20)
         );
         upsertPage(
             "expertise",
             "Our Expertise",
             "From complex prototypes to recurring orders, our team supports tight-tolerance milling requirements across industrial sectors.",
-            cncImage("precision machining toolpath", 13)
+            photo(21)
         );
         upsertPage(
             "experience",
             "Experience",
             "Our production record includes machined housings, automation components, tooling plates, and assembly-critical precision parts.",
-            cncImage("machined aluminum component", 14)
+            photo(22)
         );
     }
 
@@ -103,49 +103,49 @@ public class DataSeeder {
             "new-product-development",
             "New Product Development",
             "Rapid path from concept intent to machined validation parts.",
-            cncImage("cad cam cnc milling", 21)
+            photo(1)
         );
         upsertService(
             "engineering-investigation",
             "Engineering Investigation",
             "Detailed manufacturability review, fixture strategy, and process planning.",
-            cncImage("engineer inspection machined part", 22)
+            photo(2)
         );
         upsertService(
             "production",
             "Production",
             "Reliable CNC milling capacity for low-volume and recurring production orders.",
-            cncImage("cnc production line machine", 23)
+            photo(3)
         );
         upsertService(
             "precision-fixturing",
             "Precision Fixturing",
             "Fixture and workholding design to improve setup repeatability and positional consistency.",
-            cncImage("cnc fixture workholding", 24)
+            photo(4)
         );
         upsertService(
             "dfm-review",
             "DFM Review",
             "Design-for-manufacturing guidance to reduce machining risk and stabilize cycle time.",
-            cncImage("design for manufacturing workshop", 25)
+            photo(5)
         );
         upsertService(
             "tight-tolerance-milling",
             "Tight-Tolerance Milling",
             "Precision milling workflows for geometry that demands strict dimensional control.",
-            cncImage("precision cnc closeup tool", 26)
+            photo(6)
         );
         upsertService(
             "surface-finishing-support",
             "Surface Finishing Support",
             "Integrated support for deburring, post-machining finishing, and handoff requirements.",
-            cncImage("metal finishing machined part", 27)
+            photo(7)
         );
         upsertService(
             "inspection-documentation",
             "Inspection Documentation",
             "Structured FAI and dimensional reporting aligned with customer quality expectations.",
-            cncImage("cmm inspection quality control", 28)
+            photo(8)
         );
     }
 
@@ -168,18 +168,18 @@ public class DataSeeder {
             "From CAD To Chips: Practical Steps For Launch Confidence"
         );
         List<String> images = List.of(
-            cncImage("cnc milling machine", 101),
-            cncImage("machining center operator", 102),
-            cncImage("aluminum milling cutting tool", 103),
-            cncImage("workholding vise cnc", 104),
-            cncImage("prototype machining workshop", 105),
-            cncImage("pocket milling closeup", 106),
-            cncImage("first article inspection machined", 107),
-            cncImage("thin wall machined component", 108),
-            cncImage("engineering drawing cnc", 109),
-            cncImage("cnc coolant tool wear", 110),
-            cncImage("dimensional inspection cmm", 111),
-            cncImage("cad cam manufacturing", 112)
+            photo(9),
+            photo(10),
+            photo(11),
+            photo(12),
+            photo(13),
+            photo(14),
+            photo(15),
+            photo(16),
+            photo(17),
+            photo(18),
+            photo(23),
+            photo(24)
         );
 
         for (int index = 0; index < titles.size(); index++) {
@@ -207,14 +207,14 @@ public class DataSeeder {
     private void seedPortfolio() {
 
         List<String> coverImages = List.of(
-            cncImage("cnc machining housing", 201),
-            cncImage("precision milled part", 202),
-            cncImage("cnc workpiece metal", 203),
-            cncImage("machining center spindle", 204),
-            cncImage("industrial milling fixture", 205),
-            cncImage("complex machined component", 206),
-            cncImage("cnc production workshop", 207),
-            cncImage("precision engineering machining", 208)
+            photo(21),
+            photo(22),
+            photo(23),
+            photo(24),
+            photo(13),
+            photo(14),
+            photo(15),
+            photo(16)
         );
 
         for (int index = 1; index <= 8; index++) {
@@ -232,8 +232,8 @@ public class DataSeeder {
             if (isNewPortfolio) {
                 List<String> detailImages = new ArrayList<>(List.of(
                     coverImages.get(index - 1),
-                    cncImage("cnc detail cutting tool", 300 + index),
-                    cncImage("machined surface quality", 400 + index)
+                    photo(((index + 8 - 1) % 24) + 1),
+                    photo(((index + 16 - 1) % 24) + 1)
                 ));
 
                 for (int i = 0; i < detailImages.size(); i++) {
@@ -379,8 +379,7 @@ public class DataSeeder {
         return QA.builder().question(question).answer(answer).displayOrder(0).build();
     }
 
-    private String cncImage(String keywords, int seed) {
-        int index = Math.floorMod(seed, 24) + 1;
+    private String photo(int index) {
         return String.format("/images/cnc/photos/cnc-photo-%02d.jpg", index);
     }
 }
