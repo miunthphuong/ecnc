@@ -1,0 +1,19 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#121212" />
+      <stop offset="100%" stop-color="#2c2c2c" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg2)" />
+  <g stroke="#f4b400" stroke-width="8" fill="none" opacity="0.9">
+    <path d="M120 820 L700 240 L980 240" />
+    <path d="M220 900 L800 320 L1080 320" />
+    <path d="M320 980 L900 400 L1180 400" />
+  </g>
+  <rect x="980" y="180" width="430" height="610" rx="20" fill="#1f1f1f" stroke="#f4b400" stroke-width="4" />
+  <text x="1020" y="270" fill="#fff3cc" font-size="46" font-family="Arial">TOOLPATH PREVIEW</text>
+  <text x="1020" y="350" fill="#ffd565" font-size="32" font-family="Arial">Adaptive Pocket Milling</text>
+  <text x="1020" y="410" fill="#ffd565" font-size="32" font-family="Arial">Stepdown: 2.5 mm</text>
+  <text x="1020" y="470" fill="#ffd565" font-size="32" font-family="Arial">Stepover: 0.8 mm</text>
+</svg>

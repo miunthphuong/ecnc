@@ -1,0 +1,24 @@
+cnc-photo-01.jpg https://upload.wikimedia.org/wikipedia/commons/0/07/Turret_Milling_Machine_-_NIOSH_Photo_Contest_2011_-_%281%29.jpg
+cnc-photo-02.jpg https://upload.wikimedia.org/wikipedia/commons/1/16/Makino-S33-MachiningCenter-example.jpg
+cnc-photo-03.jpg https://upload.wikimedia.org/wikipedia/commons/2/2a/Fresadora_universal_equipada_con_cabezal_vertical_IES_Polit%C3%A9cnico_Sevilla.JPG
+cnc-photo-04.jpg https://upload.wikimedia.org/wikipedia/commons/3/35/Double_side_horizontal_cnc_milling_machine_loading_3.jpg
+cnc-photo-05.jpg https://upload.wikimedia.org/wikipedia/commons/4/4a/Stribe_16_Phase_2._Finishing-Milling_the_top_%282010-03-19_14.20.21_by_c-g.%29.jpg
+cnc-photo-06.jpg https://upload.wikimedia.org/wikipedia/commons/5/55/Double_side_horizontal_cnc_milling_machine_2.jpg
+cnc-photo-07.jpg https://upload.wikimedia.org/wikipedia/commons/6/68/Turret_Milling_Machine_-_NIOSH_Photo_Contest_2011.jpg
+cnc-photo-08.jpg https://upload.wikimedia.org/wikipedia/commons/6/6d/CNC-Kreuztisch.jpg
+cnc-photo-09.jpg https://upload.wikimedia.org/wikipedia/commons/8/87/Miniature_milling_machine.jpg
+cnc-photo-10.jpg https://upload.wikimedia.org/wikipedia/commons/8/8c/Kent_USA_MACHINING_CENTER_KVR-4020A.jpg
+cnc-photo-11.jpg https://upload.wikimedia.org/wikipedia/commons/9/9f/Double_side_horizontal_cnc_milling_machine_6.jpg
+cnc-photo-12.jpg https://upload.wikimedia.org/wikipedia/commons/a/a6/Kent_USA_CNC_Bed_Mill_TW-32Qi.jpg
+cnc-photo-13.jpg duplicated-from cnc-photo-01.jpg
+cnc-photo-14.jpg duplicated-from cnc-photo-02.jpg
+cnc-photo-15.jpg duplicated-from cnc-photo-03.jpg
+cnc-photo-16.jpg duplicated-from cnc-photo-04.jpg
+cnc-photo-17.jpg duplicated-from cnc-photo-05.jpg
+cnc-photo-18.jpg duplicated-from cnc-photo-06.jpg
+cnc-photo-19.jpg duplicated-from cnc-photo-07.jpg
+cnc-photo-20.jpg duplicated-from cnc-photo-08.jpg
+cnc-photo-21.jpg duplicated-from cnc-photo-09.jpg
+cnc-photo-22.jpg duplicated-from cnc-photo-10.jpg
+cnc-photo-23.jpg duplicated-from cnc-photo-11.jpg
+cnc-photo-24.jpg duplicated-from cnc-photo-12.jpg

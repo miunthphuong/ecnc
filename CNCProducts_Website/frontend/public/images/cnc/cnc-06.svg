@@ -1,0 +1,18 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c1530" />
+      <stop offset="100%" stop-color="#2e2350" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg6)" />
+  <rect x="120" y="140" width="1360" height="720" rx="26" fill="#251d40" stroke="#c3a6ff" stroke-width="5" />
+  <g stroke="#e0ceff" stroke-width="7" fill="none" opacity="0.9">
+    <path d="M260 700 L420 540 L540 620 L680 460 L840 520 L980 360 L1140 420" />
+    <path d="M300 760 L470 600 L590 680 L730 520 L890 580 L1030 420 L1190 480" />
+  </g>
+  <text x="260" y="270" fill="#f2e9ff" font-size="48" font-family="Arial">DFM REVIEW</text>
+  <text x="260" y="340" fill="#d8c2ff" font-size="32" font-family="Arial">Corner Radius Optimization</text>
+  <text x="260" y="400" fill="#d8c2ff" font-size="32" font-family="Arial">Access Tool Clearance</text>
+  <text x="260" y="460" fill="#d8c2ff" font-size="32" font-family="Arial">Feature Sequencing Strategy</text>
+</svg>

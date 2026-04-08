@@ -1,0 +1,18 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#162030" />
+      <stop offset="100%" stop-color="#0d141f" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg3)" />
+  <rect x="140" y="160" width="1320" height="680" rx="24" fill="#101b2a" stroke="#65e1c8" stroke-width="4" />
+  <rect x="200" y="220" width="700" height="560" rx="16" fill="#0a1320" stroke="#3bc8aa" stroke-width="3" />
+  <circle cx="550" cy="500" r="220" fill="none" stroke="#65e1c8" stroke-width="14" />
+  <line x1="550" y1="280" x2="550" y2="720" stroke="#65e1c8" stroke-width="6" />
+  <line x1="330" y1="500" x2="770" y2="500" stroke="#65e1c8" stroke-width="6" />
+  <text x="950" y="300" fill="#d2fff6" font-size="48" font-family="Arial">QUALITY CONTROL</text>
+  <text x="950" y="380" fill="#89f2dd" font-size="32" font-family="Arial">First Article Inspection</text>
+  <text x="950" y="440" fill="#89f2dd" font-size="32" font-family="Arial">CMM Verification</text>
+  <text x="950" y="500" fill="#89f2dd" font-size="32" font-family="Arial">Process Capability Tracking</text>
+</svg>
