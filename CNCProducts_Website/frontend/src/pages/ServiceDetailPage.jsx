@@ -18,21 +18,21 @@ export default function ServiceDetailPage() {
   });
 
   if (service === null) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading service" /></div>;
+    return <div className="page-shell"><LoadingState label="Loading service" /></div>;
   }
 
   if (service === false) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><p>Service not found.</p></div>;
+    return <div className="page-shell"><p>Service not found.</p></div>;
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <section className="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-card">
+    <div className="page-enter page-shell">
+      <section className="section-reveal overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-card">
         <div className="grid gap-8 p-7 lg:grid-cols-[0.95fr_1.05fr] lg:p-10">
           <div className="order-2 lg:order-1">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Service</p>
-            <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-ink md:text-5xl">{service.title}</h1>
-            <p className="mt-5 text-base leading-8 text-steel">{service.shortDescription}</p>
+            <p className="eyebrow-label text-ember">Service</p>
+            <h1 className="headline-display mt-4 text-ink">{service.title}</h1>
+            <p className="lead-copy mt-5 text-steel">{service.shortDescription}</p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">

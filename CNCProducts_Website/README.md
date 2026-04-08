@@ -92,6 +92,14 @@ Or use the project script:
 ./scripts/frontend-run.sh
 ```
 
+## Frontend Theme Tokens
+
+To update brand styling in one place, edit:
+
+`frontend/theme/tokens.js`
+
+This file drives shared colors, shadows, fonts, and visual primitives used by Tailwind config and page styling.
+
 Run backend + frontend together:
 
 ```bash

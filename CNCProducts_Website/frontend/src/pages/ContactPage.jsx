@@ -21,8 +21,8 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <section className="rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+    <div className="page-enter page-shell">
+      <section className="section-reveal rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
         <SectionHeading
           eyebrow="Contact"
           title="Bring a project, drawing package, or production requirement into review."
@@ -46,9 +46,9 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="section-gap grid gap-6 lg:grid-cols-2">
         {contacts.map((contact) => (
-          <div key={contact.id} className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
+          <div key={contact.id} className="section-reveal lift-card rounded-[2rem] border border-slate-200 bg-white p-8 shadow-card">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Contact Record</p>
             <div className="mt-6 grid gap-4 text-sm text-steel">
               <p><strong>Email:</strong> {contact.email}</p>

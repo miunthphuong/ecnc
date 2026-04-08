@@ -19,16 +19,16 @@ export default function PortfolioDetailPage() {
   });
 
   if (item === null) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading portfolio item" /></div>;
+    return <div className="page-shell"><LoadingState label="Loading portfolio item" /></div>;
   }
 
   if (item === false) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><p>Portfolio item not found.</p></div>;
+    return <div className="page-shell"><p>Portfolio item not found.</p></div>;
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <section className="rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+    <div className="page-enter page-shell">
+      <section className="section-reveal rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
         <SectionHeading eyebrow="Portfolio" title={item.title} description={item.challengeSummary} />
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -52,11 +52,11 @@ export default function PortfolioDetailPage() {
               <p>{item.description}</p>
             </div>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <div className="rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
+              <div className="lift-card rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Challenge</p>
                 <p className="mt-4 text-sm leading-7 text-steel">{item.challengeSummary}</p>
               </div>
-              <div className="rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
+              <div className="lift-card rounded-[1.6rem] border border-slate-200 bg-slate-50 p-6">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Solution</p>
                 <p className="mt-4 text-sm leading-7 text-steel">{item.solutionSummary}</p>
               </div>
@@ -65,7 +65,7 @@ export default function PortfolioDetailPage() {
 
           <div className="space-y-4">
             {[item.coverImageUrl, ...(item.images || []).map((image) => image.imageUrl)].map((image, index) => (
-              <div key={`${image}-${index}`} className="overflow-hidden rounded-[1.6rem] border border-slate-200 bg-slate-50">
+              <div key={`${image}-${index}`} className="lift-card overflow-hidden rounded-[1.6rem] border border-slate-200 bg-slate-50">
                 <img src={image} alt={item.title} className="h-56 w-full object-cover" />
               </div>
             ))}

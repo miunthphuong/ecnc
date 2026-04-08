@@ -3,15 +3,30 @@
 @tailwind utilities;
 
 :root {
-  color: #08111f;
-  background: #edf2f7;
-  font-family: 'Manrope', sans-serif;
+  --brand-ink: #08111f;
+  --brand-steel: #314158;
+  --brand-mist: #edf2f7;
+  --brand-sand: #d5b58f;
+  --brand-ember: #b14d2f;
+  --brand-font-display: 'Sora', sans-serif;
+  --brand-font-body: 'Manrope', sans-serif;
+  --brand-shadow-card: 0 20px 60px rgba(8, 17, 31, 0.08);
+  --brand-shadow-reading: 0 14px 28px rgba(15, 23, 42, 0.08);
+  --brand-radius-xl: 1rem;
+  --brand-radius-xxl: 1.5rem;
+  --brand-radius-hero: 2.5rem;
+
+  color: var(--brand-ink);
+  background: var(--brand-mist);
+  font-family: var(--brand-font-body);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   background:
     radial-gradient(circle at top left, rgba(213, 181, 143, 0.22), transparent 24%),
     linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
@@ -48,12 +63,12 @@ img {
 .admin-textarea,
 .admin-select {
   width: 100%;
-  border-radius: 1rem;
+  border-radius: var(--brand-radius-xl);
   border: 1px solid rgba(49, 65, 88, 0.16);
   background: rgba(255, 255, 255, 0.9);
   padding: 0.85rem 1rem;
   font-size: 0.95rem;
-  color: #08111f;
+  color: var(--brand-ink);
 }
 
 .admin-textarea {
@@ -68,5 +83,122 @@ img {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #314158;
+  color: var(--brand-steel);
+}
+
+@keyframes pageFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sectionFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeUp 520ms ease-out both;
+}
+
+.section-reveal {
+  animation: sectionFade 560ms ease-out both;
+}
+
+.lift-card {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.lift-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 34px rgba(15, 23, 42, 0.12);
+}
+
+.reading-panel {
+  box-shadow: var(--brand-shadow-reading);
+}
+
+.page-shell {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 80rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.eyebrow-label {
+  margin-bottom: 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.headline-display {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.lead-copy {
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  line-height: 1.85;
+}
+
+.section-gap {
+  margin-top: 2.6rem;
+}
+
+.stagger-item {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: sectionFade 560ms ease-out forwards;
+}
+
+.stagger-item:nth-child(1) { animation-delay: 40ms; }
+.stagger-item:nth-child(2) { animation-delay: 90ms; }
+.stagger-item:nth-child(3) { animation-delay: 140ms; }
+.stagger-item:nth-child(4) { animation-delay: 190ms; }
+.stagger-item:nth-child(5) { animation-delay: 240ms; }
+.stagger-item:nth-child(6) { animation-delay: 290ms; }
+
+@media (min-width: 1024px) {
+  .page-shell {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .section-reveal {
+    animation: none;
+  }
+
+  .lift-card {
+    transition: none;
+  }
+
+  .stagger-item {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }

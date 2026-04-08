@@ -15,10 +15,11 @@ export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/40 bg-white/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
-        <Link to="/" className="font-display text-xl font-semibold tracking-[0.24em] text-ink">
+        <Link to="/" className="relative font-display text-xl font-semibold tracking-[0.24em] text-ink">
           E-CNC
+          <span className="absolute -bottom-1 left-0 h-[2px] w-10 rounded-full bg-ember/70" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -47,7 +48,7 @@ export default function SiteHeader() {
       </div>
 
       {isOpen && (
-        <div className="border-t border-slate-200 bg-white px-6 py-4 md:hidden">
+        <div className="border-t border-slate-200 bg-white/95 px-6 py-4 md:hidden">
           <div className="flex flex-col gap-4">
             {links.map((link) => (
               <NavLink key={link.to} to={link.to} onClick={() => setIsOpen(false)} className="text-sm font-semibold uppercase tracking-[0.12em] text-steel">

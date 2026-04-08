@@ -22,8 +22,8 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <div className="rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+    <div className="page-enter page-shell">
+      <div className="section-reveal rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
         <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="rounded-[2rem] bg-ink px-7 py-8 text-white">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">Services</p>
@@ -47,7 +47,7 @@ export default function ServicesPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             {services.slice(0, 4).map((service) => (
-              <Link key={service.id} to={`/services/${service.slug}`} className="rounded-[1.4rem] border border-slate-200 bg-slate-50 p-5 transition hover:-translate-y-0.5 hover:bg-white">
+              <Link key={service.id} to={`/services/${service.slug}`} className="stagger-item lift-card rounded-[1.4rem] border border-slate-200 bg-slate-50 p-5 hover:bg-white">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{service.slug.replaceAll('-', ' ')}</p>
                 <h2 className="mt-2 font-display text-2xl font-semibold text-ink">{service.title}</h2>
                 <p className="mt-3 text-sm leading-7 text-steel">{service.shortDescription}</p>
@@ -57,12 +57,13 @@ export default function ServicesPage() {
         </div>
       </div>
 
-      <div className="mt-12 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+      <div className="section-gap grid gap-7 md:grid-cols-2 xl:grid-cols-3">
         {services.map((service, index) => (
           <Link
             key={service.id}
             to={`/services/${service.slug}`}
-            className={`group overflow-hidden rounded-[2rem] shadow-card transition hover:-translate-y-1 ${index % 3 === 1 ? 'bg-ink text-white' : 'bg-white'}`}
+            className={`section-reveal lift-card group overflow-hidden rounded-[2rem] shadow-card ${index % 3 === 1 ? 'bg-ink text-white' : 'bg-white'}`}
+            style={{ animationDelay: `${index * 55}ms` }}
           >
             <img src={service.imageUrl} alt={service.title} className="h-56 w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
             <div className="p-7">

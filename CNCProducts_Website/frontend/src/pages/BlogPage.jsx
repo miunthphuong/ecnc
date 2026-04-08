@@ -24,8 +24,8 @@ export default function BlogPage() {
   const [featured, ...restPosts] = posts;
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <section className="rounded-[2.6rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
+    <div className="page-enter page-shell">
+      <section className="section-reveal rounded-[2.6rem] border border-slate-200 bg-white p-7 shadow-card lg:p-10">
         <SectionHeading
           eyebrow="Journal"
           title="Operational insight for better CNC decisions."
@@ -33,7 +33,7 @@ export default function BlogPage() {
         />
 
         {featured && (
-          <Link to={`/blog/${featured.slug}`} className="mt-10 grid gap-7 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 lg:grid-cols-[1.1fr_0.9fr]">
+          <Link to={`/blog/${featured.slug}`} className="lift-card mt-10 grid gap-7 overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 lg:grid-cols-[1.1fr_0.9fr]">
             <img src={featured.coverImageUrl} alt={featured.title} className="h-full min-h-[300px] w-full object-cover" />
             <div className="p-7 lg:p-8">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Featured Story</p>
@@ -45,9 +45,14 @@ export default function BlogPage() {
         )}
       </section>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="section-gap grid gap-6 lg:grid-cols-2">
         {restPosts.map((post, index) => (
-          <Link key={post.id} to={`/blog/${post.slug}`} className="group flex gap-4 rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-card transition hover:-translate-y-0.5">
+          <Link
+            key={post.id}
+            to={`/blog/${post.slug}`}
+            className="section-reveal lift-card group flex gap-4 rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-card"
+            style={{ animationDelay: `${index * 45}ms` }}
+          >
             <img src={post.coverImageUrl} alt={post.title} className="h-24 w-28 rounded-xl object-cover sm:h-28 sm:w-36" />
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ember">{post.categoryName} · #{index + 2}</p>

@@ -32,17 +32,22 @@ export default function WorkPage() {
   }, [slug]);
 
   if (state.loading) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading work page" /></div>;
+    return <div className="page-shell"><LoadingState label="Loading work page" /></div>;
   }
 
   if (slug === 'portfolio') {
     return (
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-        <section className="overflow-hidden rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
+      <div className="page-enter page-shell">
+        <section className="section-reveal overflow-hidden rounded-[2.5rem] bg-ink p-7 text-white shadow-card lg:p-10">
           <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." tone="light" />
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             {state.portfolio.map((item, index) => (
-              <Link key={item.id} to={`/work/portfolio/${item.slug}`} className={`overflow-hidden rounded-[1.8rem] border border-white/10 ${index === 0 ? 'lg:col-span-2' : ''}`}>
+              <Link
+                key={item.id}
+                to={`/work/portfolio/${item.slug}`}
+                className={`section-reveal lift-card overflow-hidden rounded-[1.8rem] border border-white/10 ${index === 0 ? 'lg:col-span-2' : ''}`}
+                style={{ animationDelay: `${index * 55}ms` }}
+              >
                 <div className={`grid ${index === 0 ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
                   <img src={item.coverImageUrl} alt={item.title} className={`w-full object-cover ${index === 0 ? 'h-full min-h-[280px]' : 'h-56'}`} />
                   <div className="bg-white/5 p-7">
@@ -60,9 +65,9 @@ export default function WorkPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+    <div className="page-enter page-shell">
       {state.page ? (
-        <section className="grid gap-10 rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:grid-cols-[1fr_0.8fr] lg:p-10">
+        <section className="section-reveal grid gap-10 rounded-[2.5rem] border border-slate-200 bg-white p-7 shadow-card lg:grid-cols-[1fr_0.8fr] lg:p-10">
           <div>
             <SectionHeading eyebrow="Our Work" title={state.page.title} description={state.page.metaDescription} />
             <div className="prose-content mt-8 text-steel">
