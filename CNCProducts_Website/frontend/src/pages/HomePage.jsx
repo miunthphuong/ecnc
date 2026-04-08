@@ -256,7 +256,9 @@ export default function HomePage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-sand">Start Your Project</p>
               <h2 className="mt-3 font-display text-4xl font-semibold uppercase leading-none text-white">Bring Your Next Requirement Into Review</h2>
-              <p className="mt-4 text-base text-slate-300">{state.contact.email} {state.contact.phone ? `· ${state.contact.phone}` : ''}</p>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
+                Share your drawing package, target quantity, or machining challenge and our team will review the best path forward.
+              </p>
             </div>
             <Link to="/contact" className="cta-button mt-6 bg-white text-ink lg:mt-0">
               Contact E-CNC

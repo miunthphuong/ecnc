@@ -3,18 +3,6 @@ import { Link } from 'react-router-dom';
 export default function SiteFooter() {
   return (
     <footer className="mt-20 bg-ink text-white">
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.26em] text-sand">Start Your Project</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold uppercase tracking-[0.03em] text-white">Talk to E-CNC About Your Next Build</h2>
-          </div>
-          <Link to="/contact" className="cta-button bg-white text-ink">
-            Contact Us
-          </Link>
-        </div>
-      </div>
-
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[1.2fr_0.8fr_0.8fr] lg:px-10">
         <div>
           <p className="font-display text-3xl font-semibold tracking-[0.1em] text-sand">E-CNC</p>
@@ -40,7 +28,6 @@ export default function SiteFooter() {
           <div className="mt-5 grid gap-3 text-sm text-slate-300">
             <p>Manufacturing reviews for prototypes, production runs, and engineering support.</p>
             <Link className="footer-link uppercase tracking-[0.12em]" to="/contact">Request a Consultation</Link>
-            <Link className="footer-link uppercase tracking-[0.12em]" to="/admin/login">Admin Access</Link>
           </div>
         </div>
       </div>

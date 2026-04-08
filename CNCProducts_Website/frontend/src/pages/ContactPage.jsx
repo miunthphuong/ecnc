@@ -45,6 +45,16 @@ export default function ContactPage() {
   }
 
   const primaryContact = contacts[0];
+  const mapSrc = primaryContact
+    ? (primaryContact.mapEmbedUrl?.includes('output=embed')
+      ? primaryContact.mapEmbedUrl
+      : primaryContact.address
+        ? `https://www.google.com/maps?q=${encodeURIComponent(primaryContact.address)}&output=embed`
+        : primaryContact.mapEmbedUrl)
+    : '';
+  const mapLink = primaryContact?.address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primaryContact.address)}`
+    : primaryContact?.mapEmbedUrl || '';
 
   return (
     <div className="page-enter page-shell">
@@ -296,6 +306,43 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
+
+      {primaryContact && mapSrc && (
+        <section className="section-gap section-reveal">
+          <div className="section-panel overflow-hidden rounded-[2.5rem] p-6 lg:p-8">
+            <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
+              <div>
+                <p className="eyebrow-label text-ember">Location</p>
+                <h2 className="font-display text-4xl font-semibold uppercase leading-none text-ink">Visit Or Locate E-CNC</h2>
+                <p className="mt-4 text-base leading-7 text-steel">
+                  Use the map below to find our company location and plan a visit, pickup, or project review meeting.
+                </p>
+                {primaryContact.address && <p className="mt-5 text-sm font-semibold uppercase tracking-[0.12em] text-ink">{primaryContact.address}</p>}
+                {mapLink && (
+                  <a
+                    href={mapLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="cta-button-secondary mt-6"
+                  >
+                    Open In Maps
+                  </a>
+                )}
+              </div>
+
+              <div className="overflow-hidden rounded-[1.8rem] border border-slate-200 bg-slate-100">
+                <iframe
+                  title="E-CNC Company Location"
+                  src={mapSrc}
+                  className="h-[22rem] w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
