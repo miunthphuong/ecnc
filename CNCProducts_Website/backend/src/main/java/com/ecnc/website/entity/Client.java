@@ -3,6 +3,7 @@ package com.ecnc.website.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Where;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -17,6 +18,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "clients")
+@Where(clause = "deleted = false")
 @EqualsAndHashCode(callSuper = true)
 public class Client extends BaseEntity {
 

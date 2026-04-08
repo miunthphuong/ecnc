@@ -8,7 +8,9 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.ServiceMapper;
 import com.ecnc.website.repository.ServiceRepository;
 import com.ecnc.website.service.ServiceCatalogService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -81,8 +83,11 @@ public class ServiceCatalogServiceImpl implements ServiceCatalogService {
     @Override
     public void delete(Long id) {
         ServiceEntity entity = findEntity(id);
-        serviceRepository.delete(entity);
-        log.info("Deleted service {}", entity.getSlug());
+        entity.setDeleted(true);
+        entity.setDeletedAt(Instant.now());
+        entity.setDeletedBy(AuditActorResolver.currentActor());
+        serviceRepository.save(entity);
+        log.info("Soft deleted service {} by {}", entity.getSlug(), entity.getDeletedBy());
     }
 
     private ServiceEntity findEntity(Long id) {

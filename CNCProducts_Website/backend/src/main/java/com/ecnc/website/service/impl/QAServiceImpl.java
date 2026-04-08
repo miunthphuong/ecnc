@@ -7,6 +7,8 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.QAMapper;
 import com.ecnc.website.repository.QARepository;
 import com.ecnc.website.service.QAService;
+import com.ecnc.website.util.AuditActorResolver;
+import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,8 +64,11 @@ public class QAServiceImpl implements QAService {
     @Override
     public void delete(Long id) {
         QA qa = findQa(id);
-        qaRepository.delete(qa);
-        log.info("Deleted QA item {}", qa.getId());
+        qa.setDeleted(true);
+        qa.setDeletedAt(Instant.now());
+        qa.setDeletedBy(AuditActorResolver.currentActor());
+        qaRepository.save(qa);
+        log.info("Soft deleted QA item {} by {}", qa.getId(), qa.getDeletedBy());
     }
 
     private QA findQa(Long id) {

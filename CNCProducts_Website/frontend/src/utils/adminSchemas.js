@@ -137,6 +137,14 @@ export const adminSchemas = {
   users: {
     title: 'Users',
     endpoint: 'users',
+    searchFields: ['username', 'role'],
+    listFilter: {
+      field: 'role',
+      options: [
+        { value: 'ADMIN', label: 'ADMIN' },
+        { value: 'EDITOR', label: 'EDITOR' },
+      ],
+    },
     fields: [
       { name: 'username', label: 'Username', type: 'text' },
       { name: 'password', label: 'Password', type: 'password' },

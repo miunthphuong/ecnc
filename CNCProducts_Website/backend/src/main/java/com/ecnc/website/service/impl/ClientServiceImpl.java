@@ -8,7 +8,9 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.ClientMapper;
 import com.ecnc.website.repository.ClientRepository;
 import com.ecnc.website.service.ClientService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -70,8 +72,11 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public void delete(Long id) {
         Client client = findClient(id);
-        clientRepository.delete(client);
-        log.info("Deleted client {}", client.getSlug());
+        client.setDeleted(true);
+        client.setDeletedAt(Instant.now());
+        client.setDeletedBy(AuditActorResolver.currentActor());
+        clientRepository.save(client);
+        log.info("Soft deleted client {} by {}", client.getSlug(), client.getDeletedBy());
     }
 
     private Client findClient(Long id) {

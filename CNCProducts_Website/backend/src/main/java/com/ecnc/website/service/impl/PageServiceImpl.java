@@ -8,7 +8,9 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.PageMapper;
 import com.ecnc.website.repository.PageRepository;
 import com.ecnc.website.service.PageService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -79,8 +81,11 @@ public class PageServiceImpl implements PageService {
     @Override
     public void delete(Long id) {
         Page page = findPage(id);
-        pageRepository.delete(page);
-        log.info("Deleted page {}", page.getSlug());
+        page.setDeleted(true);
+        page.setDeletedAt(Instant.now());
+        page.setDeletedBy(AuditActorResolver.currentActor());
+        pageRepository.save(page);
+        log.info("Soft deleted page {} by {}", page.getSlug(), page.getDeletedBy());
     }
 
     private Page findPage(Long id) {

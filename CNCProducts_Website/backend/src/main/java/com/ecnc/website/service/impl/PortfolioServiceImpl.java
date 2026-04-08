@@ -11,7 +11,9 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.PortfolioMapper;
 import com.ecnc.website.repository.PortfolioRepository;
 import com.ecnc.website.service.PortfolioService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -97,8 +99,11 @@ public class PortfolioServiceImpl implements PortfolioService {
     @Override
     public void delete(Long id) {
         Portfolio portfolio = findPortfolio(id);
-        portfolioRepository.delete(portfolio);
-        log.info("Deleted portfolio {}", portfolio.getSlug());
+        portfolio.setDeleted(true);
+        portfolio.setDeletedAt(Instant.now());
+        portfolio.setDeletedBy(AuditActorResolver.currentActor());
+        portfolioRepository.save(portfolio);
+        log.info("Soft deleted portfolio {} by {}", portfolio.getSlug(), portfolio.getDeletedBy());
     }
 
     private Portfolio findPortfolio(Long id) {

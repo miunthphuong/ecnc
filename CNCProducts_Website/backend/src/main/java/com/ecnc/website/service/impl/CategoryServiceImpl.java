@@ -8,7 +8,9 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.CategoryMapper;
 import com.ecnc.website.repository.CategoryRepository;
 import com.ecnc.website.service.CategoryService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -64,8 +66,11 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public void delete(Long id) {
         Category category = findCategory(id);
-        categoryRepository.delete(category);
-        log.info("Deleted category {}", category.getSlug());
+        category.setDeleted(true);
+        category.setDeletedAt(Instant.now());
+        category.setDeletedBy(AuditActorResolver.currentActor());
+        categoryRepository.save(category);
+        log.info("Soft deleted category {} by {}", category.getSlug(), category.getDeletedBy());
     }
 
     private Category findCategory(Long id) {

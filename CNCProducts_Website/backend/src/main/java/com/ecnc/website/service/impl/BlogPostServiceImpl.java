@@ -11,7 +11,9 @@ import com.ecnc.website.mapper.BlogPostMapper;
 import com.ecnc.website.repository.BlogPostRepository;
 import com.ecnc.website.repository.CategoryRepository;
 import com.ecnc.website.service.BlogPostService;
+import com.ecnc.website.util.AuditActorResolver;
 import com.ecnc.website.util.SlugUtil;
+import java.time.Instant;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -98,8 +100,11 @@ public class BlogPostServiceImpl implements BlogPostService {
     @Override
     public void delete(Long id) {
         BlogPost post = findPost(id);
-        blogPostRepository.delete(post);
-        log.info("Deleted blog post {}", post.getSlug());
+        post.setDeleted(true);
+        post.setDeletedAt(Instant.now());
+        post.setDeletedBy(AuditActorResolver.currentActor());
+        blogPostRepository.save(post);
+        log.info("Soft deleted blog post {} by {}", post.getSlug(), post.getDeletedBy());
     }
 
     private BlogPost findPost(Long id) {

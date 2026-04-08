@@ -1,24 +1,52 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Upload } from 'lucide-react';
+import { Eye, Pencil, Trash2, Upload } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import { adminNavigation, adminSchemas, getInitialForm } from '../../utils/adminSchemas';
 
 function normalizeListResponse(schema, response) {
-  return schema.paginated ? response.content : response;
+  return schema.paginated ? (response.content || []) : response;
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined || value === '') {
+    return 'N/A';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No';
+  }
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
+  }
+  return String(value);
+}
+
+function toDateLabel(value) {
+  if (!value) {
+    return 'N/A';
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 }
 
 export default function AdminResourcePage() {
   const navigate = useNavigate();
   const { resource } = useParams();
   const schema = adminSchemas[resource];
+
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(schema ? getInitialForm(schema) : {});
   const [selectedId, setSelectedId] = useState(null);
+  const [viewingItem, setViewingItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [selectOptions, setSelectOptions] = useState({ categories: [] });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [listFilter, setListFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   useEffect(() => {
     if (!schema) {
@@ -27,6 +55,11 @@ export default function AdminResourcePage() {
     }
     setForm(getInitialForm(schema));
     setSelectedId(null);
+    setViewingItem(null);
+    setSearchTerm('');
+    setListFilter('all');
+    setDateFilter('all');
+    setCurrentPage(1);
   }, [schema, navigate]);
 
   useEffect(() => {
@@ -38,7 +71,7 @@ export default function AdminResourcePage() {
       setLoading(true);
       setError('');
       try {
-        const requests = [adminService.listResource(schema.endpoint, schema.paginated ? { page: 0, size: 50 } : {})];
+        const requests = [adminService.listResource(schema.endpoint, schema.paginated ? { page: 0, size: 200 } : {})];
         if (schema.fields.some((field) => field.optionsSource === 'categories')) {
           requests.push(adminService.listResource('categories'));
         }
@@ -54,6 +87,48 @@ export default function AdminResourcePage() {
 
     loadData();
   }, [schema]);
+
+  const filteredItems = useMemo(() => {
+    const keyword = searchTerm.trim().toLowerCase();
+    const now = Date.now();
+
+    return items.filter((item) => {
+      if (listFilter !== 'all' && schema?.listFilter?.field) {
+        if (String(item[schema.listFilter.field] ?? '').toLowerCase() !== String(listFilter).toLowerCase()) {
+          return false;
+        }
+      }
+
+      if (dateFilter !== 'all') {
+        const updatedAt = item.updatedAt ? new Date(item.updatedAt).getTime() : null;
+        if (!updatedAt || Number.isNaN(updatedAt)) {
+          return false;
+        }
+        if (dateFilter === '7d' && now - updatedAt > 7 * 24 * 60 * 60 * 1000) {
+          return false;
+        }
+        if (dateFilter === '30d' && now - updatedAt > 30 * 24 * 60 * 60 * 1000) {
+          return false;
+        }
+      }
+
+      if (!keyword) {
+        return true;
+      }
+
+      const searchFields = schema?.searchFields || Object.keys(item);
+      return searchFields.some((field) => String(item[field] ?? '').toLowerCase().includes(keyword));
+    });
+  }, [dateFilter, items, listFilter, schema, searchTerm]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const pagedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   if (!schema) {
     return null;
@@ -72,8 +147,12 @@ export default function AdminResourcePage() {
     setError('');
   }
 
+  function beginView(item) {
+    setViewingItem(item);
+  }
+
   async function refresh() {
-    const response = await adminService.listResource(schema.endpoint, schema.paginated ? { page: 0, size: 50 } : {});
+    const response = await adminService.listResource(schema.endpoint, schema.paginated ? { page: 0, size: 200 } : {});
     setItems(normalizeListResponse(schema, response));
   }
 
@@ -104,6 +183,9 @@ export default function AdminResourcePage() {
       if (selectedId === id) {
         beginCreate();
       }
+      if (viewingItem?.id === id) {
+        setViewingItem(null);
+      }
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Unable to delete content');
     }
@@ -131,6 +213,9 @@ export default function AdminResourcePage() {
     return [];
   }
 
+  const listTitleField = schema.listTitleField || ['title', 'name', 'question', 'username', 'email'].find((key) => items.some((it) => it[key]));
+  const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
+
   return (
     <div className="grid gap-8 xl:grid-cols-[0.95fr_1.05fr]">
       <div>
@@ -144,22 +229,95 @@ export default function AdminResourcePage() {
           </button>
         </div>
 
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div className="grid gap-3 md:grid-cols-3">
+            <input
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search records..."
+              className="admin-input"
+            />
+            {schema.listFilter ? (
+              <select
+                className="admin-select"
+                value={listFilter}
+                onChange={(event) => {
+                  setListFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="all">All</option>
+                {schema.listFilter.options.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            ) : (
+              <div className="flex items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                {filteredItems.length} result(s)
+              </div>
+            )}
+            <select
+              className="admin-select"
+              value={dateFilter}
+              onChange={(event) => {
+                setDateFilter(event.target.value);
+                setCurrentPage(1);
+              }}
+            >
+              <option value="all">All Time</option>
+              <option value="7d">Updated Last 7 Days</option>
+              <option value="30d">Updated Last 30 Days</option>
+            </select>
+          </div>
+        </div>
+
         {loading ? (
           <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-steel">Loading items...</p>
         ) : (
-          <div className="mt-8 space-y-4">
-            {items.map((item) => (
+          <div className="mt-6 space-y-4">
+            {pagedItems.map((item) => (
               <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : 'border-slate-200 bg-white'}`}>
-                <button className="w-full text-left" onClick={() => beginEdit(item)}>
-                  <p className="font-display text-2xl font-semibold text-ink">{item.title || item.name || item.question || item.username || item.email}</p>
-                  <p className="mt-2 text-sm leading-7 text-steel">{item.slug || item.shortDescription || item.summary || item.address || item.role || item.excerpt}</p>
-                </button>
-                <button onClick={() => handleDelete(item.id)} className="mt-4 text-sm font-bold uppercase tracking-[0.18em] text-red-600">
-                  Delete
-                </button>
+                <div>
+                  <p className="font-display text-2xl font-semibold text-ink">{item[listTitleField] || `Record #${item.id}`}</p>
+                  <p className="mt-2 text-sm leading-7 text-steel">{item[listSubtitleField] || 'No summary available.'}</p>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                    <Eye size={14} /> View
+                  </button>
+                  <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                    <Pencil size={14} /> Edit
+                  </button>
+                  <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                    <Trash2 size={14} /> Delete
+                  </button>
+                </div>
               </article>
             ))}
-            {items.length === 0 && <p className="text-steel">No items found.</p>}
+            {filteredItems.length === 0 && <p className="text-steel">No items found.</p>}
+
+            {filteredItems.length > pageSize && (
+              <div className="mt-4 flex items-center justify-center gap-3">
+                <button
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Page {currentPage} / {totalPages}</p>
+                <button
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -215,6 +373,19 @@ export default function AdminResourcePage() {
             </button>
           </div>
         </form>
+
+        {viewingItem && (
+          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">View Record</p>
+            <div className="mt-4 grid gap-2 text-sm text-steel">
+              {Object.entries(viewingItem).map(([key, value]) => (
+                <p key={key}><span className="font-semibold text-ink">{key}:</span> {formatValue(value)}</p>
+              ))}
+              <p><span className="font-semibold text-ink">createdAt:</span> {toDateLabel(viewingItem.createdAt)}</p>
+              <p><span className="font-semibold text-ink">updatedAt:</span> {toDateLabel(viewingItem.updatedAt)}</p>
+            </div>
+          </div>
+        )}
 
         <div className="mt-10 border-t border-slate-200 pt-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-steel">Quick Navigation</p>

@@ -8,6 +8,8 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.UserMapper;
 import com.ecnc.website.repository.UserRepository;
 import com.ecnc.website.service.UserService;
+import com.ecnc.website.util.AuditActorResolver;
+import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -74,8 +76,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public void delete(Long id) {
         User user = findUser(id);
-        userRepository.delete(user);
-        log.info("Deleted user {}", user.getUsername());
+        user.setDeleted(true);
+        user.setDeletedAt(Instant.now());
+        user.setDeletedBy(AuditActorResolver.currentActor());
+        userRepository.save(user);
+        log.info("Soft deleted user {} by {}", user.getUsername(), user.getDeletedBy());
     }
 
     private User findUser(Long id) {
