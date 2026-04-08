@@ -216,7 +216,7 @@ export default function HomePage() {
                 <div className="flex items-start gap-4">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe2cf] text-sm font-bold text-ink">{index + 1}</span>
                   <div>
-                    <h3 className="font-display text-2xl font-semibold uppercase leading-none text-ink">{item.question}</h3>
+                    <h3 className="font-display text-2xl font-semibold leading-none text-ink">{item.question}</h3>
                     <p className="mt-4 text-base leading-7 text-steel">{item.answer}</p>
                   </div>
                 </div>

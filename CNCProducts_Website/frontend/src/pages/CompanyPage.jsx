@@ -87,7 +87,7 @@ export default function CompanyPage() {
                 <div className="flex items-start gap-4">
                   <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300/20 text-xs font-bold text-amber-200">{index + 1}</span>
                   <div>
-                    <h3 className="font-display text-3xl font-semibold uppercase leading-none text-white">{item.question}</h3>
+                    <h3 className="font-display text-3xl font-semibold leading-none text-white">{item.question}</h3>
                     <p className="mt-3 text-base leading-7 text-slate-300">{item.answer}</p>
                   </div>
                 </div>
