@@ -28,7 +28,7 @@ export default function HomePage() {
         const [services, blog, portfolio, clients, qa, contacts] = await Promise.all([
           contentService.getServices(),
           contentService.getBlog(0, 3),
-          contentService.getPortfolio(0, 6),
+          contentService.getPortfolio(0, 4),
           contentService.getClients(),
           contentService.getQa(),
           contentService.getContacts(),
@@ -55,7 +55,10 @@ export default function HomePage() {
   }
 
   const featuredPortfolio = state.portfolio[0];
-  const portfolioGrid = state.portfolio.slice(1, 5);
+  const portfolioGrid = state.portfolio.slice(1, 3);
+  const latestServices = [...state.services].sort((a, b) => (b.id ?? 0) - (a.id ?? 0)).slice(0, 3);
+  const latestClients = [...state.clients].sort((a, b) => (b.id ?? 0) - (a.id ?? 0)).slice(0, 4);
+  const latestQa = [...state.qa].sort((a, b) => (b.id ?? 0) - (a.id ?? 0)).slice(0, 4);
 
   return (
     <div className="page-enter">
@@ -117,11 +120,11 @@ export default function HomePage() {
         <SectionHeading
           eyebrow="What We Do"
           title="Capabilities That Move From Product Review To Stable Production"
-          description="The structure follows the same logic as the reference site: clear service blocks, strong imagery, and fast paths into deeper capability pages."
+          description="Selected service tracks only. Open the full service catalog when you need the complete capability matrix."
         />
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {state.services.map((service) => (
+          {latestServices.map((service) => (
             <Link key={service.id} to={`/services/${service.slug}`} className="lift-card overflow-hidden rounded-[2rem] grid-card">
               {service.imageUrl && <img src={service.imageUrl} alt={service.title} className="h-60 w-full object-cover" />}
               <div className="p-7">
@@ -134,6 +137,12 @@ export default function HomePage() {
               </div>
             </Link>
           ))}
+        </div>
+
+        <div className="mt-8">
+          <Link to="/services" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+            See More Services <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
 
@@ -189,7 +198,7 @@ export default function HomePage() {
           />
 
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {state.clients.map((client) => (
+            {latestClients.map((client) => (
               <article key={client.id} className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
                 <div className="logo-cloud flex h-20 items-center justify-center rounded-[1.1rem] p-4">
                   <img src={client.logoUrl} alt={client.name} className="max-h-10 w-full object-contain" />
@@ -199,10 +208,16 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+
+          <div className="mt-7">
+            <Link to="/company/clients" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white">
+              See More Clients <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {state.qa.length > 0 && (
+      {latestQa.length > 0 && (
         <section className="page-shell">
           <SectionHeading
             eyebrow="Frequently Asked Questions"
@@ -211,7 +226,7 @@ export default function HomePage() {
           />
 
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            {state.qa.slice(0, 4).map((item, index) => (
+            {latestQa.map((item, index) => (
               <article key={item.id} className="lift-card rounded-[1.85rem] grid-card p-6">
                 <div className="flex items-start gap-4">
                   <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe2cf] text-sm font-bold text-ink">{index + 1}</span>
@@ -222,6 +237,12 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
+          </div>
+
+          <div className="mt-8">
+            <Link to="/company/qa" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+              See More Q&A <ArrowRight size={16} />
+            </Link>
           </div>
         </section>
       )}
@@ -247,6 +268,12 @@ export default function HomePage() {
               </div>
             </Link>
           ))}
+        </div>
+
+        <div className="mt-8">
+          <Link to="/blog" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+            See More Articles <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
 

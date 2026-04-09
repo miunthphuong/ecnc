@@ -2,7 +2,8 @@ import api, { unwrap } from './api';
 
 export const adminService = {
   login: async (payload) => unwrap(await api.post('/api/admin/auth/login', payload)),
-  getDashboard: async () => unwrap(await api.get('/api/admin/dashboard')),
+  getDashboard: async (params = {}) => unwrap(await api.get('/api/admin/dashboard', { params })),
+  seedDashboardTestData: async () => unwrap(await api.post('/api/admin/dashboard/seed-test-data')),
   listResource: async (endpoint, params = {}) => unwrap(await api.get(`/api/admin/${endpoint}`, { params })),
   getResource: async (endpoint, id) => unwrap(await api.get(`/api/admin/${endpoint}/${id}`)),
   createResource: async (endpoint, payload) => unwrap(await api.post(`/api/admin/${endpoint}`, payload)),
