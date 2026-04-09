@@ -38,6 +38,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .subject(request.getSubject())
             .message(request.getMessage())
             .inquiryType(request.getInquiryType())
+            .preferredCallTime(normalizePreferredCallTime(request.getPreferredCallTime()))
             .read(false)
             .build();
         ContactSubmission saved = repository.save(submission);
@@ -88,6 +89,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .subject(s.getSubject())
             .message(s.getMessage())
             .inquiryType(s.getInquiryType())
+            .preferredCallTime(s.getPreferredCallTime())
             .read(s.isRead())
             .createdAt(s.getCreatedAt())
             .build();
@@ -158,8 +160,16 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             + "Company: " + nullSafe(submission.getCompany()) + "\n"
             + "Phone: " + nullSafe(submission.getPhone()) + "\n"
             + "Inquiry type: " + (submission.getInquiryType() == null ? "OTHER" : submission.getInquiryType()) + "\n"
+            + "Preferred call time: " + nullSafe(submission.getPreferredCallTime()) + "\n"
             + "Subject: " + nullSafe(submission.getSubject()) + "\n\n"
             + "Message:\n" + submission.getMessage();
+    }
+
+    private String normalizePreferredCallTime(String preferredCallTime) {
+        if (preferredCallTime == null || preferredCallTime.isBlank()) {
+            return "BUSINESS_HOURS";
+        }
+        return preferredCallTime.trim().toUpperCase();
     }
 
     private String nullSafe(String value) {

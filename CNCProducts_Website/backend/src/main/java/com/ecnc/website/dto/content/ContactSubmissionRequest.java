@@ -37,4 +37,8 @@ public class ContactSubmissionRequest {
     @Size(max = 80)
     @Pattern(regexp = "^[A-Z0-9_]+$", message = "Invalid inquiry type code")
     private String inquiryType;
+
+    @Size(max = 80)
+    @Pattern(regexp = "^[A-Z0-9_]+$", message = "Invalid preferred call time code")
+    private String preferredCallTime;
 }

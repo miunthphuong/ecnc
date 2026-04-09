@@ -12,6 +12,14 @@ const CONTACT_INQUIRY_OPTIONS = [
   { value: 'OTHER', label: 'Other inquiry' },
 ];
 
+const CALL_TIME_OPTIONS = [
+  { value: 'BUSINESS_HOURS', label: 'Business hours (08:00 - 17:00)' },
+  { value: 'EARLY_MORNING', label: 'Early morning (07:00 - 09:00)' },
+  { value: 'LATE_MORNING', label: 'Late morning (09:00 - 12:00)' },
+  { value: 'AFTERNOON', label: 'Afternoon (13:00 - 17:00)' },
+  { value: 'EVENING', label: 'Evening (18:00 - 21:00)' },
+];
+
 const INITIAL_FORM = {
   name: '',
   email: '',
@@ -20,6 +28,7 @@ const INITIAL_FORM = {
   subject: '',
   message: '',
   inquiryType: '',
+  preferredCallTime: 'BUSINESS_HOURS',
 };
 
 export default function ContactPage() {
@@ -291,6 +300,43 @@ export default function ContactPage() {
                   </div>
                 </div>
 
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="cf-inquiry-type" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                      Contact type <span className="text-ember">*</span>
+                    </label>
+                    <select
+                      id="cf-inquiry-type"
+                      name="inquiryType"
+                      required
+                      value={form.inquiryType}
+                      onChange={handleChange}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    >
+                      <option value="" disabled>Select contact type</option>
+                      {contactTypes.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="cf-preferred-call-time" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                      Preferred call time
+                    </label>
+                    <select
+                      id="cf-preferred-call-time"
+                      name="preferredCallTime"
+                      value={form.preferredCallTime}
+                      onChange={handleChange}
+                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    >
+                      {CALL_TIME_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 {/* Subject */}
                 <div>
                   <label htmlFor="cf-subject" className="block text-xs font-bold uppercase tracking-wide text-ink/60">Subject</label>
@@ -303,25 +349,6 @@ export default function ContactPage() {
                     placeholder="e.g. 5-axis milling quote for aerospace bracket"
                     className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
                   />
-                </div>
-
-                <div>
-                  <label htmlFor="cf-inquiry-type" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
-                    Contact type <span className="text-ember">*</span>
-                  </label>
-                  <select
-                    id="cf-inquiry-type"
-                    name="inquiryType"
-                    required
-                    value={form.inquiryType}
-                    onChange={handleChange}
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
-                  >
-                    <option value="" disabled>Select contact type</option>
-                    {contactTypes.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
                 </div>
 
                 {/* Message */}

@@ -43,6 +43,10 @@ public class ContactSubmission extends BaseEntity {
     @Default
     private String inquiryType = "OTHER";
 
+    @Column(nullable = false, length = 80, columnDefinition = "varchar(80) default 'BUSINESS_HOURS'")
+    @Default
+    private String preferredCallTime = "BUSINESS_HOURS";
+
     @Column(nullable = false)
     @Default
     private boolean read = false;

@@ -16,6 +16,7 @@ public class ContactSubmissionResponse {
     private final String subject;
     private final String message;
     private final String inquiryType;
+    private final String preferredCallTime;
     private final boolean read;
     private final Instant createdAt;
 }
