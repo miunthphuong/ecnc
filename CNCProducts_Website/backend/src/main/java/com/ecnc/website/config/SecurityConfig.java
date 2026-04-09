@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/dashboard/seed-test-data").hasRole("ADMIN")
                 .requestMatchers("/api/admin/system-settings/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/contacts/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/customers/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "EDITOR")
                 .anyRequest().authenticated()

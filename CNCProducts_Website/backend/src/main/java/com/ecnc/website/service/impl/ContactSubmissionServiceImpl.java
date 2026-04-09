@@ -8,6 +8,7 @@ import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.repository.ContactSubmissionRepository;
 import com.ecnc.website.service.ContactSubmissionService;
+import com.ecnc.website.service.CustomerService;
 import com.ecnc.website.service.SystemSettingsService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
 
     private final ContactSubmissionRepository repository;
     private final SystemSettingsService systemSettingsService;
+    private final CustomerService customerService;
 
     @Override
     public ContactSubmissionResponse submit(ContactSubmissionRequest request) {
@@ -40,6 +42,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .read(false)
             .build();
         ContactSubmission saved = repository.save(submission);
+        customerService.upsertFromContactSubmission(saved);
         sendContactNotificationIfEnabled(saved);
         sendCustomerAutoReplyIfEnabled(saved);
         return toResponse(saved);

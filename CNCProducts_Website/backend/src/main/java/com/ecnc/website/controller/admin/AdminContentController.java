@@ -11,6 +11,8 @@ import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactRequest;
 import com.ecnc.website.dto.content.ContactResponse;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.dto.content.CustomerRequest;
+import com.ecnc.website.dto.content.CustomerResponse;
 import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
@@ -27,6 +29,7 @@ import com.ecnc.website.service.CategoryService;
 import com.ecnc.website.service.ClientService;
 import com.ecnc.website.service.ContactService;
 import com.ecnc.website.service.ContactSubmissionService;
+import com.ecnc.website.service.CustomerService;
 import com.ecnc.website.service.PageService;
 import com.ecnc.website.service.PortfolioService;
 import com.ecnc.website.service.QAService;
@@ -62,6 +65,7 @@ public class AdminContentController {
     private final QAService qaService;
     private final ContactService contactService;
     private final ContactSubmissionService contactSubmissionService;
+    private final CustomerService customerService;
 
     @GetMapping("/users")
     public ApiResponse<List<UserResponse>> getUsers() {
@@ -301,6 +305,32 @@ public class AdminContentController {
     public ApiResponse<Void> deleteContact(@PathVariable Long id) {
         contactService.delete(id);
         return ApiResponse.success(null, "Contact deleted successfully");
+    }
+
+    @GetMapping("/customers")
+    public ApiResponse<List<CustomerResponse>> getCustomers() {
+        return ApiResponse.success(customerService.findAll());
+    }
+
+    @GetMapping("/customers/{id}")
+    public ApiResponse<CustomerResponse> getCustomer(@PathVariable Long id) {
+        return ApiResponse.success(customerService.findById(id));
+    }
+
+    @PostMapping("/customers")
+    public ApiResponse<CustomerResponse> createCustomer(@Valid @RequestBody CustomerRequest request) {
+        return ApiResponse.success(customerService.create(request), "Customer created successfully");
+    }
+
+    @PutMapping("/customers/{id}")
+    public ApiResponse<CustomerResponse> updateCustomer(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
+        return ApiResponse.success(customerService.update(id, request), "Customer updated successfully");
+    }
+
+    @DeleteMapping("/customers/{id}")
+    public ApiResponse<Void> deleteCustomer(@PathVariable Long id) {
+        customerService.delete(id);
+        return ApiResponse.success(null, "Customer deleted successfully");
     }
 
     @GetMapping("/contact-submissions")
