@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
+import { adminNavigation } from '../../utils/adminSchemas';
 
 const INITIAL_FORM = {
   siteName: '',
@@ -37,6 +38,7 @@ function ToggleField({ label, checked, onChange, helper }) {
 }
 
 export default function AdminSystemSettingsPage() {
+  const navigate = useNavigate();
   const { role } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(true);
@@ -416,6 +418,22 @@ export default function AdminSystemSettingsPage() {
                 </button>
               </div>
             )}
+          </section>
+
+          <section className="mt-8 rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Quick Navigation</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {adminNavigation.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => navigate(`/admin/${item.key}`)}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-steel"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </section>
         </div>
       </form>

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Eye, Pencil, Power, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
-import { adminNavigation, adminSchemas, getInitialForm } from '../../utils/adminSchemas';
+import { adminSchemas, getInitialForm } from '../../utils/adminSchemas';
 
 function normalizeListResponse(schema, response) {
   return schema.paginated ? (response.content || []) : response;
@@ -520,17 +520,6 @@ export default function AdminResourcePage() {
         </div>
       ) : null}
 
-      {/* Quick Navigation */}
-      <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Quick Navigation</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {adminNavigation.map((item) => (
-            <button key={item.key} onClick={() => navigate(`/admin/${item.key}`)} className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-steel">
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
