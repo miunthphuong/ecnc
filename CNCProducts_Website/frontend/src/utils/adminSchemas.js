@@ -1,11 +1,11 @@
 export const adminNavigation = [
-  { key: 'pages', label: 'Pages' },
+  { key: 'pages', label: 'Pages', adminOnly: true },
   { key: 'services', label: 'Services' },
   { key: 'categories', label: 'Categories' },
   { key: 'blog-posts', label: 'Blog Posts' },
   { key: 'portfolio-items', label: 'Portfolio' },
   { key: 'clients', label: 'Clients' },
-  { key: 'customers', label: 'Customers', adminOnly: true },
+  { key: 'customers', label: 'Customers' },
   { key: 'contact-types', label: 'Contact Types', adminOnly: true },
   { key: 'qa', label: 'Q&A' },
   { key: 'contact-submissions', label: 'Contact Submissions' },
@@ -14,12 +14,13 @@ export const adminNavigation = [
   { key: 'users', label: 'Users', adminOnly: true },
 ];
 
-export const adminOnlyResources = new Set(['customers', 'contact-types', 'contacts', 'users', 'system-settings']);
+export const adminOnlyResources = new Set(['pages', 'contact-types', 'contacts', 'users', 'system-settings']);
 
 export const adminSchemas = {
   pages: {
     title: 'Pages',
     endpoint: 'pages',
+    adminOnly: true,
     searchFields: ['title', 'slug', 'navigationSection'],
     listFilter: {
       field: 'navigationSection',
@@ -183,7 +184,6 @@ export const adminSchemas = {
   customers: {
     title: 'Customers',
     endpoint: 'customers',
-    adminOnly: true,
     searchFields: ['name', 'email', 'company', 'phone'],
     fields: [
       { name: 'name', label: 'Name', type: 'text' },
