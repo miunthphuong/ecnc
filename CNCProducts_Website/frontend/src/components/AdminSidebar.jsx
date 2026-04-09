@@ -1,7 +1,52 @@
-import { LayoutDashboard, LogOut } from 'lucide-react';
+import {
+  Briefcase,
+  Building2,
+  FileText,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Phone,
+  Settings,
+  Shield,
+  SquareStack,
+  Tags,
+  Users,
+  Wrench,
+} from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { adminNavigation } from '../utils/adminSchemas';
+
+const navigationIcons = {
+  pages: FileText,
+  services: Wrench,
+  categories: Tags,
+  'blog-posts': SquareStack,
+  'portfolio-items': Briefcase,
+  clients: Building2,
+  customers: Users,
+  'contact-types': FolderKanban,
+  qa: FileText,
+  'contact-submissions': Mail,
+  contacts: Phone,
+  'system-settings': Settings,
+  users: Shield,
+};
+
+function SidebarNavItem({ item, to }) {
+  const Icon = navigationIcons[item.key] || FileText;
+
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) => `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
+    >
+      <Icon size={18} />
+      <span>{item.label}</span>
+    </NavLink>
+  );
+}
 
 export default function AdminSidebar() {
   const navigate = useNavigate();
@@ -23,9 +68,7 @@ export default function AdminSidebar() {
             <LayoutDashboard size={18} /> Dashboard
           </NavLink>
           {mainNavigation.map((item) => (
-            <NavLink key={item.key} to={`/admin/${item.key}`} className={({ isActive }) => `block rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
-              {item.label}
-            </NavLink>
+            <SidebarNavItem key={item.key} item={item} to={`/admin/${item.key}`} />
           ))}
 
           {isAdmin && restrictedNavigation.length > 0 && (
@@ -35,9 +78,7 @@ export default function AdminSidebar() {
               </p>
               <div className="mt-2 space-y-2">
                 {restrictedNavigation.map((item) => (
-                  <NavLink key={item.key} to={`/admin/${item.key}`} className={({ isActive }) => `block rounded-2xl px-4 py-3 text-sm font-semibold ${isActive ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
-                    {item.label}
-                  </NavLink>
+                  <SidebarNavItem key={item.key} item={item} to={`/admin/${item.key}`} />
                 ))}
               </div>
             </div>

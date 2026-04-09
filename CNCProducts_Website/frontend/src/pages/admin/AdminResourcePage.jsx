@@ -241,11 +241,13 @@ export default function AdminResourcePage() {
 
   const listTitleField = schema.listTitleField || ['title', 'name', 'question', 'username', 'email'].find((key) => items.some((it) => it[key]));
   const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
+  const isCustomerResource = resource === 'customers';
   const isBlogPostList = schema.endpoint === 'blog-posts';
   const isQaList = schema.endpoint === 'qa';
   const isRowListView = isBlogPostList || isQaList;
   const canDelete = role === 'ADMIN';
   const canToggleActive = !schema.noActiveToggle;
+  const canInlineEdit = !isCustomerResource;
 
   return (
     <div className="space-y-8">
@@ -256,6 +258,14 @@ export default function AdminResourcePage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Content Manager</p>
             <h1 className="mt-3 font-display text-4xl font-semibold text-ink">{schema.title}</h1>
           </div>
+          {isCustomerResource ? (
+            <button
+              onClick={() => navigate('/admin/customers/new')}
+              className="rounded-full bg-ink px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white"
+            >
+              Add new customer
+            </button>
+          ) : null}
         </div>
 
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -365,9 +375,11 @@ export default function AdminResourcePage() {
                           <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
                             <Eye size={14} /> View
                           </button>
-                          <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                            <Pencil size={14} /> Edit
-                          </button>
+                          {canInlineEdit ? (
+                            <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                              <Pencil size={14} /> Edit
+                            </button>
+                          ) : null}
                           {canToggleActive ? (
                             <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
                               <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
@@ -403,9 +415,11 @@ export default function AdminResourcePage() {
                       <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
                         <Eye size={14} /> View
                       </button>
-                      <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                        <Pencil size={14} /> Edit
-                      </button>
+                      {canInlineEdit ? (
+                        <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                          <Pencil size={14} /> Edit
+                        </button>
+                      ) : null}
                       {canToggleActive ? (
                         <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
                           <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
@@ -446,72 +460,86 @@ export default function AdminResourcePage() {
         )}
       </div>
 
-      {/* Add New Item Section */}
-      <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{selectedId ? 'Edit' : 'Create'}</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{selectedId ? 'Update item' : 'Add new item'}</h2>
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-          {schema.fields.map((field) => (
-            <div key={field.name}>
-              <label className="admin-label">{field.label}</label>
-              {field.type === 'textarea' && (
-                <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-              )}
-              {field.type === 'select' && (
-                <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
-                  <option value="">Select an option</option>
-                  {fieldOptions(field).map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
-              )}
-              {field.type === 'datetime-local' && (
-                <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-              )}
-              {field.type === 'number' && (
-                <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-              )}
-              {['text', 'password'].includes(field.type) && (
-                <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-              )}
-              {field.type === 'image' && (
-                <div className="space-y-3">
-                  <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-                    <Upload size={14} /> Upload image
-                    <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
-                  </label>
-                </div>
-              )}
-              {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
+      {!isCustomerResource ? (
+        <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{selectedId ? 'Edit' : 'Create'}</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{selectedId ? 'Update item' : 'Add new item'}</h2>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            {schema.fields.map((field) => (
+              <div key={field.name}>
+                <label className="admin-label">{field.label}</label>
+                {field.type === 'textarea' && (
+                  <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                )}
+                {field.type === 'select' && (
+                  <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
+                    <option value="">Select an option</option>
+                    {fieldOptions(field).map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                )}
+                {field.type === 'datetime-local' && (
+                  <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                )}
+                {field.type === 'number' && (
+                  <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                )}
+                {['text', 'password'].includes(field.type) && (
+                  <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                )}
+                {field.type === 'image' && (
+                  <div className="space-y-3">
+                    <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+                      <Upload size={14} /> Upload image
+                      <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
+                    </label>
+                  </div>
+                )}
+                {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
+              </div>
+            ))}
+
+            {error && <p className="text-sm text-red-600">{error}</p>}
+
+            <div className="flex flex-wrap gap-3">
+              <button disabled={saving} className="rounded-full bg-ink px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white">
+                {saving ? 'Saving...' : selectedId ? 'Update Item' : 'Create Item'}
+              </button>
+              <button type="button" onClick={beginCreate} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-steel">
+                Reset
+              </button>
             </div>
-          ))}
+          </form>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
-
-          <div className="flex flex-wrap gap-3">
-            <button disabled={saving} className="rounded-full bg-ink px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white">
-              {saving ? 'Saving...' : selectedId ? 'Update Item' : 'Create Item'}
-            </button>
-            <button type="button" onClick={beginCreate} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-steel">
-              Reset
-            </button>
-          </div>
-        </form>
-
-        {viewingItem && (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">View Record</p>
-            <div className="mt-4 grid gap-2 text-sm text-steel">
-              {Object.entries(viewingItem).map(([key, value]) => (
-                <p key={key}><span className="font-semibold text-ink">{key}:</span> {formatValue(value)}</p>
-              ))}
-              <p><span className="font-semibold text-ink">createdAt:</span> {toDateLabel(viewingItem.createdAt)}</p>
-              <p><span className="font-semibold text-ink">updatedAt:</span> {toDateLabel(viewingItem.updatedAt)}</p>
+          {viewingItem && (
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">View Record</p>
+              <div className="mt-4 grid gap-2 text-sm text-steel">
+                {Object.entries(viewingItem).map(([key, value]) => (
+                  <p key={key}><span className="font-semibold text-ink">{key}:</span> {formatValue(value)}</p>
+                ))}
+                <p><span className="font-semibold text-ink">createdAt:</span> {toDateLabel(viewingItem.createdAt)}</p>
+                <p><span className="font-semibold text-ink">updatedAt:</span> {toDateLabel(viewingItem.updatedAt)}</p>
+              </div>
             </div>
+          )}
+        </div>
+      ) : null}
+
+      {isCustomerResource && viewingItem ? (
+        <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">View Record</p>
+          <div className="mt-4 grid gap-2 text-sm text-steel">
+            {Object.entries(viewingItem).map(([key, value]) => (
+              <p key={key}><span className="font-semibold text-ink">{key}:</span> {formatValue(value)}</p>
+            ))}
+            <p><span className="font-semibold text-ink">createdAt:</span> {toDateLabel(viewingItem.createdAt)}</p>
+            <p><span className="font-semibold text-ink">updatedAt:</span> {toDateLabel(viewingItem.updatedAt)}</p>
           </div>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       {/* Quick Navigation */}
       <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">

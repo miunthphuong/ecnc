@@ -13,6 +13,7 @@ import ContactPage from './pages/ContactPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminResourcePage from './pages/admin/AdminResourcePage';
+import AdminResourceCreatePage from './pages/admin/AdminResourceCreatePage';
 import AdminContactSubmissionsPage from './pages/admin/AdminContactSubmissionsPage';
 import AdminSystemSettingsPage from './pages/admin/AdminSystemSettingsPage';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
@@ -44,6 +45,7 @@ export default function App() {
         <Route index element={<AdminDashboardPage />} />
         <Route path="contact-submissions" element={<AdminContactSubmissionsPage />} />
         <Route path="system-settings" element={<AdminSystemSettingsPage />} />
+        <Route path=":resource/new" element={<AdminResourceCreatePage />} />
         <Route path=":resource" element={<AdminResourcePage />} />
       </Route>
 

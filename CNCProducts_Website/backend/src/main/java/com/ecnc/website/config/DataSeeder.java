@@ -84,6 +84,8 @@ public class DataSeeder {
         safeUpdate("update pages set deleted = false where deleted is null");
         safeUpdate("update services set deleted = false where deleted is null");
         safeUpdate("update users set deleted = false where deleted is null");
+        safeUpdate("update portfolios set deleted = false, deleted_at = null, deleted_by = null where slug like 'precision-housing-project-%'");
+        safeUpdate("update blog_posts set deleted = false, deleted_at = null, deleted_by = null where slug like 'cnc-milling-insight-%'");
         safeUpdate("update contact_submissions set inquiry_type = 'OTHER' where inquiry_type is null");
     }
 
