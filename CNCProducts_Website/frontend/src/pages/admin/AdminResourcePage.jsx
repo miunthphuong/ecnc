@@ -382,7 +382,7 @@ export default function AdminResourcePage() {
                             <Eye size={14} /> View
                           </button>
                           <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                            <Pencil size={14} /> Edit
+                            <Pencil size={14} /> Update
                           </button>
                           {canToggleActive ? (
                             <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
@@ -420,7 +420,7 @@ export default function AdminResourcePage() {
                         <Eye size={14} /> View
                       </button>
                       <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                        <Pencil size={14} /> Edit
+                        <Pencil size={14} /> Update
                       </button>
                       {canToggleActive ? (
                         <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
@@ -464,44 +464,100 @@ export default function AdminResourcePage() {
 
       {selectedId ? (
         <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Edit</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Update item</h2>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Update</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{isCustomerResource ? 'Update customer' : 'Update item'}</h2>
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            {schema.fields.map((field) => (
-              <div key={field.name}>
-                <label className="admin-label">{field.label}</label>
-                {field.type === 'textarea' && (
-                  <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                )}
-                {field.type === 'select' && (
-                  <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
-                    <option value="">Select an option</option>
-                    {fieldOptions(field).map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
-                )}
-                {field.type === 'datetime-local' && (
-                  <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                )}
-                {field.type === 'number' && (
-                  <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                )}
-                {['text', 'password'].includes(field.type) && (
-                  <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                )}
-                {field.type === 'image' && (
-                  <div className="space-y-3">
-                    <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-                      <Upload size={14} /> Upload image
-                      <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
-                    </label>
+            {isCustomerResource ? (
+              <div className="space-y-5">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">Customer Information</p>
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    <div>
+                      <label className="admin-label">Name</label>
+                      <input
+                        type="text"
+                        className="admin-input"
+                        value={form.name ?? ''}
+                        onChange={(event) => setForm({ ...form, name: event.target.value })}
+                        placeholder="Enter full name"
+                      />
+                    </div>
+                    <div>
+                      <label className="admin-label">Email</label>
+                      <input
+                        type="email"
+                        className="admin-input"
+                        value={form.email ?? ''}
+                        onChange={(event) => setForm({ ...form, email: event.target.value })}
+                        placeholder="name@company.com"
+                      />
+                    </div>
                   </div>
-                )}
-                {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">Business Details</p>
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    <div>
+                      <label className="admin-label">Company</label>
+                      <input
+                        type="text"
+                        className="admin-input"
+                        value={form.company ?? ''}
+                        onChange={(event) => setForm({ ...form, company: event.target.value })}
+                        placeholder="Company name"
+                      />
+                    </div>
+                    <div>
+                      <label className="admin-label">Phone</label>
+                      <input
+                        type="text"
+                        className="admin-input"
+                        value={form.phone ?? ''}
+                        onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                        placeholder="+1 555 000 0000"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            ))}
+            ) : (
+              schema.fields.map((field) => (
+                <div key={field.name}>
+                  <label className="admin-label">{field.label}</label>
+                  {field.type === 'textarea' && (
+                    <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                  )}
+                  {field.type === 'select' && (
+                    <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
+                      <option value="">Select an option</option>
+                      {fieldOptions(field).map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  )}
+                  {field.type === 'datetime-local' && (
+                    <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                  )}
+                  {field.type === 'number' && (
+                    <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                  )}
+                  {['text', 'password'].includes(field.type) && (
+                    <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                  )}
+                  {field.type === 'image' && (
+                    <div className="space-y-3">
+                      <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+                        <Upload size={14} /> Upload image
+                        <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
+                      </label>
+                    </div>
+                  )}
+                  {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
+                </div>
+              ))
+            )}
 
             {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -510,7 +566,7 @@ export default function AdminResourcePage() {
                 {saving ? 'Saving...' : 'Update Item'}
               </button>
               <button type="button" onClick={beginCreate} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-steel">
-                Cancel edit
+                Cancel update
               </button>
             </div>
           </form>
