@@ -1,9 +1,8 @@
 package com.ecnc.website.dto.content;
 
-import com.ecnc.website.entity.ContactInquiryType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,6 +33,8 @@ public class ContactSubmissionRequest {
     @Size(max = 5000)
     private String message;
 
-    @NotNull
-    private ContactInquiryType inquiryType;
+    @NotBlank
+    @Size(max = 80)
+    @Pattern(regexp = "^[A-Z0-9_]+$", message = "Invalid inquiry type code")
+    private String inquiryType;
 }

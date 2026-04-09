@@ -24,6 +24,7 @@ const INITIAL_FORM = {
 
 export default function ContactPage() {
   const [contacts, setContacts] = useState(null);
+  const [contactTypes, setContactTypes] = useState(CONTACT_INQUIRY_OPTIONS);
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitState, setSubmitState] = useState('idle'); // idle | loading | success | error
   const [errorMessage, setErrorMessage] = useState('');
@@ -35,6 +36,19 @@ export default function ContactPage() {
 
   useEffect(() => {
     contentService.getContacts().then(setContacts).catch(() => setContacts([]));
+
+    contentService.getContactTypes()
+      .then((types) => {
+        const options = (types || [])
+          .filter((type) => type?.active)
+          .map((type) => ({ value: type.code, label: type.name }));
+        if (options.length > 0) {
+          setContactTypes(options);
+        }
+      })
+      .catch(() => {
+        setContactTypes(CONTACT_INQUIRY_OPTIONS);
+      });
   }, []);
 
   const handleChange = (e) => {
@@ -304,7 +318,7 @@ export default function ContactPage() {
                     className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
                   >
                     <option value="" disabled>Select contact type</option>
-                    {CONTACT_INQUIRY_OPTIONS.map((option) => (
+                    {contactTypes.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                   </select>

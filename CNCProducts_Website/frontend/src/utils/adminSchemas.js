@@ -6,6 +6,7 @@ export const adminNavigation = [
   { key: 'portfolio-items', label: 'Portfolio' },
   { key: 'clients', label: 'Clients' },
   { key: 'customers', label: 'Customers', adminOnly: true },
+  { key: 'contact-types', label: 'Contact Types', adminOnly: true },
   { key: 'qa', label: 'Q&A' },
   { key: 'contact-submissions', label: 'Contact Submissions' },
   { key: 'contacts', label: 'Contacts', adminOnly: true },
@@ -13,7 +14,7 @@ export const adminNavigation = [
   { key: 'users', label: 'Users', adminOnly: true },
 ];
 
-export const adminOnlyResources = new Set(['customers', 'contacts', 'users', 'system-settings']);
+export const adminOnlyResources = new Set(['customers', 'contact-types', 'contacts', 'users', 'system-settings']);
 
 export const adminSchemas = {
   pages: {
@@ -183,36 +184,45 @@ export const adminSchemas = {
     title: 'Customers',
     endpoint: 'customers',
     adminOnly: true,
-    searchFields: ['name', 'email', 'company', 'phone', 'lastSubject', 'inquiryType'],
-    listFilter: {
-      field: 'inquiryType',
-      options: [
-        { value: 'SERVICE_REQUEST', label: 'SERVICE_REQUEST' },
-        { value: 'SERVICE_DISCOVERY', label: 'SERVICE_DISCOVERY' },
-        { value: 'COMPANY_INFO', label: 'COMPANY_INFO' },
-        { value: 'PARTNERSHIP', label: 'PARTNERSHIP' },
-        { value: 'OTHER', label: 'OTHER' },
-      ],
-    },
+    searchFields: ['name', 'email', 'company', 'phone'],
     fields: [
       { name: 'name', label: 'Name', type: 'text' },
       { name: 'email', label: 'Email', type: 'text' },
       { name: 'company', label: 'Company', type: 'text' },
       { name: 'phone', label: 'Phone', type: 'text' },
+    ],
+  },
+  'contact-types': {
+    title: 'Contact Types',
+    endpoint: 'contact-types',
+    adminOnly: true,
+    searchFields: ['name', 'code', 'description'],
+    fields: [
+      { name: 'name', label: 'Name', type: 'text' },
+      { name: 'code', label: 'Code', type: 'text', helper: 'Use uppercase letters, digits, and underscores (e.g. SERVICE_REQUEST).' },
+      { name: 'description', label: 'Description', type: 'textarea' },
       {
-        name: 'inquiryType',
-        label: 'Contact Type',
+        name: 'active',
+        label: 'Active',
         type: 'select',
         options: [
-          { value: 'SERVICE_REQUEST', label: 'Request CNC machining services' },
-          { value: 'SERVICE_DISCOVERY', label: 'Explore service capabilities' },
-          { value: 'COMPANY_INFO', label: 'Learn about your company' },
-          { value: 'PARTNERSHIP', label: 'Partnership opportunity' },
-          { value: 'OTHER', label: 'Other inquiry' },
+          { value: 'true', label: 'YES' },
+          { value: 'false', label: 'NO' },
         ],
       },
-      { name: 'lastSubject', label: 'Last Subject', type: 'text' },
+      { name: 'displayOrder', label: 'Display Order', type: 'number' },
     ],
+    deserialize: (item) => ({
+      ...item,
+      active: String(item.active !== false),
+      displayOrder: item.displayOrder ?? 0,
+    }),
+    serialize: (form) => ({
+      ...form,
+      code: String(form.code || '').trim().toUpperCase(),
+      active: String(form.active) === 'true',
+      displayOrder: Number(form.displayOrder || 0),
+    }),
   },
   qa: {
     title: 'Q&A',

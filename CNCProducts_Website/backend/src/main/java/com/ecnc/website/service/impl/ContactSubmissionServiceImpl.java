@@ -3,7 +3,6 @@ package com.ecnc.website.service.impl;
 import com.ecnc.website.dto.common.PagedResponse;
 import com.ecnc.website.dto.content.ContactSubmissionRequest;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
-import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.repository.ContactSubmissionRepository;
@@ -50,7 +49,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PagedResponse<ContactSubmissionResponse> findAll(int page, int size, String query, Boolean read, ContactInquiryType inquiryType, Instant from, Instant to) {
+    public PagedResponse<ContactSubmissionResponse> findAll(int page, int size, String query, Boolean read, String inquiryType, Instant from, Instant to) {
         Specification<ContactSubmission> specification = buildSpecification(query, read, inquiryType, from, to);
         var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         var result = repository.findAll(specification, pageable);
@@ -94,7 +93,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .build();
     }
 
-    private Specification<ContactSubmission> buildSpecification(String query, Boolean read, ContactInquiryType inquiryType, Instant from, Instant to) {
+    private Specification<ContactSubmission> buildSpecification(String query, Boolean read, String inquiryType, Instant from, Instant to) {
         return (root, criteriaQuery, criteriaBuilder) -> {
             var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
 
@@ -106,7 +105,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("company")), pattern),
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("subject")), pattern),
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("message")), pattern),
-                    criteriaBuilder.like(criteriaBuilder.lower(root.get("inquiryType").as(String.class)), pattern)
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("inquiryType")), pattern)
                 ));
             }
 
@@ -114,8 +113,8 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
                 predicates.add(criteriaBuilder.equal(root.get("read"), read));
             }
 
-            if (inquiryType != null) {
-                predicates.add(criteriaBuilder.equal(root.get("inquiryType"), inquiryType));
+            if (inquiryType != null && !inquiryType.isBlank()) {
+                predicates.add(criteriaBuilder.equal(root.get("inquiryType"), inquiryType.trim().toUpperCase()));
             }
 
             if (from != null) {
@@ -158,7 +157,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             + "Email: " + submission.getEmail() + "\n"
             + "Company: " + nullSafe(submission.getCompany()) + "\n"
             + "Phone: " + nullSafe(submission.getPhone()) + "\n"
-                + "Inquiry type: " + (submission.getInquiryType() == null ? "OTHER" : submission.getInquiryType().name()) + "\n"
+            + "Inquiry type: " + (submission.getInquiryType() == null ? "OTHER" : submission.getInquiryType()) + "\n"
             + "Subject: " + nullSafe(submission.getSubject()) + "\n\n"
             + "Message:\n" + submission.getMessage();
     }

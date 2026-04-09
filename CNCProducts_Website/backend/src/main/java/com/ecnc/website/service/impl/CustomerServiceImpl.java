@@ -2,7 +2,6 @@ package com.ecnc.website.service.impl;
 
 import com.ecnc.website.dto.content.CustomerRequest;
 import com.ecnc.website.dto.content.CustomerResponse;
-import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.entity.Customer;
 import com.ecnc.website.exception.BadRequestException;
@@ -55,8 +54,6 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setEmail(email);
         customer.setCompany(trimToNull(request.getCompany()));
         customer.setPhone(trimToNull(request.getPhone()));
-        customer.setInquiryType(request.getInquiryType() == null ? ContactInquiryType.OTHER : request.getInquiryType());
-        customer.setLastSubject(trimToNull(request.getLastSubject()));
 
         Customer saved = customerRepository.save(customer);
         log.info("Created customer {}", saved.getEmail());
@@ -77,8 +74,6 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setEmail(nextEmail);
         customer.setCompany(trimToNull(request.getCompany()));
         customer.setPhone(trimToNull(request.getPhone()));
-        customer.setInquiryType(request.getInquiryType() == null ? ContactInquiryType.OTHER : request.getInquiryType());
-        customer.setLastSubject(trimToNull(request.getLastSubject()));
         Customer saved = customerRepository.save(customer);
         log.info("Updated customer {}", saved.getEmail());
         return customerMapper.toResponse(saved);
@@ -110,8 +105,6 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setName(firstNonBlank(submission.getName(), customer.getName(), "Unknown"));
         customer.setCompany(firstNonBlank(submission.getCompany(), customer.getCompany(), null));
         customer.setPhone(firstNonBlank(submission.getPhone(), customer.getPhone(), null));
-        customer.setInquiryType(submission.getInquiryType() == null ? ContactInquiryType.OTHER : submission.getInquiryType());
-        customer.setLastSubject(firstNonBlank(submission.getSubject(), customer.getLastSubject(), null));
 
         customerRepository.save(customer);
         log.info("Upserted customer from contact submission: {}", email);

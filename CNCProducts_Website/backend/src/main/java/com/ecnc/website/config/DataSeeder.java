@@ -4,6 +4,7 @@ import com.ecnc.website.entity.BlogPost;
 import com.ecnc.website.entity.Category;
 import com.ecnc.website.entity.Client;
 import com.ecnc.website.entity.Contact;
+import com.ecnc.website.entity.ContactType;
 import com.ecnc.website.entity.NavigationSection;
 import com.ecnc.website.entity.Page;
 import com.ecnc.website.entity.Portfolio;
@@ -16,6 +17,7 @@ import com.ecnc.website.repository.BlogPostRepository;
 import com.ecnc.website.repository.CategoryRepository;
 import com.ecnc.website.repository.ClientRepository;
 import com.ecnc.website.repository.ContactRepository;
+import com.ecnc.website.repository.ContactTypeRepository;
 import com.ecnc.website.repository.PageRepository;
 import com.ecnc.website.repository.PortfolioRepository;
 import com.ecnc.website.repository.QARepository;
@@ -49,6 +51,7 @@ public class DataSeeder {
     private final ClientRepository clientRepository;
     private final QARepository qaRepository;
     private final ContactRepository contactRepository;
+    private final ContactTypeRepository contactTypeRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
 
@@ -67,6 +70,7 @@ public class DataSeeder {
             seedClients();
             seedQa();
             seedContact();
+            seedContactTypes();
             seedDashboardTrendTestData();
         };
     }
@@ -507,6 +511,30 @@ public class DataSeeder {
         contacts.stream()
             .filter(contact -> !emails.contains(contact.getEmail()))
             .forEach(contactRepository::save);
+    }
+
+    private void seedContactTypes() {
+        List<ContactType> defaults = List.of(
+            ContactType.builder().name("Request CNC machining services").code("SERVICE_REQUEST").description("Customer requests CNC service execution").active(true).displayOrder(1).build(),
+            ContactType.builder().name("Explore service capabilities").code("SERVICE_DISCOVERY").description("Customer asks about capabilities or process").active(true).displayOrder(2).build(),
+            ContactType.builder().name("Learn about your company").code("COMPANY_INFO").description("Customer asks for company information").active(true).displayOrder(3).build(),
+            ContactType.builder().name("Partnership opportunity").code("PARTNERSHIP").description("Customer proposes partnership or collaboration").active(true).displayOrder(4).build(),
+            ContactType.builder().name("Other inquiry").code("OTHER").description("Other uncategorized contact purpose").active(true).displayOrder(5).build()
+        );
+
+        for (ContactType candidate : defaults) {
+            contactTypeRepository.findByCode(candidate.getCode()).ifPresentOrElse(existing -> {
+                existing.setName(candidate.getName());
+                existing.setDescription(candidate.getDescription());
+                existing.setDisplayOrder(candidate.getDisplayOrder());
+                if (existing.isDeleted()) {
+                    existing.setDeleted(false);
+                    existing.setDeletedAt(null);
+                    existing.setDeletedBy(null);
+                }
+                contactTypeRepository.save(existing);
+            }, () -> contactTypeRepository.save(candidate));
+        }
     }
 
     private void upsertPage(String slug, String title, String content, String heroImageUrl, NavigationSection navigationSection, boolean showInNavigation, int navigationOrder) {

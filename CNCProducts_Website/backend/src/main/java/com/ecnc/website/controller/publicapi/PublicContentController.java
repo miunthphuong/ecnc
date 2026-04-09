@@ -7,6 +7,7 @@ import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactResponse;
 import com.ecnc.website.dto.content.ContactSubmissionRequest;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.dto.content.ContactTypeResponse;
 import com.ecnc.website.dto.content.NavigationGroupResponse;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioResponse;
@@ -16,6 +17,7 @@ import com.ecnc.website.service.BlogPostService;
 import com.ecnc.website.service.ClientService;
 import com.ecnc.website.service.ContactService;
 import com.ecnc.website.service.ContactSubmissionService;
+import com.ecnc.website.service.ContactTypeService;
 import com.ecnc.website.service.NavigationService;
 import com.ecnc.website.service.PageService;
 import com.ecnc.website.service.PortfolioService;
@@ -48,6 +50,7 @@ public class PublicContentController {
     private final QAService qaService;
     private final ContactService contactService;
     private final ContactSubmissionService contactSubmissionService;
+    private final ContactTypeService contactTypeService;
 
     @GetMapping("/pages/{slug}")
     public ApiResponse<PageResponse> getPage(@PathVariable String slug) {
@@ -108,6 +111,11 @@ public class PublicContentController {
     @GetMapping("/contacts")
     public ApiResponse<List<ContactResponse>> getContacts() {
         return ApiResponse.success(contactService.findAll());
+    }
+
+    @GetMapping("/contact-types")
+    public ApiResponse<List<ContactTypeResponse>> getActiveContactTypes() {
+        return ApiResponse.success(contactTypeService.findActive());
     }
 
     @PostMapping("/contact-submissions")

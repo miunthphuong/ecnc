@@ -11,9 +11,10 @@ import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactRequest;
 import com.ecnc.website.dto.content.ContactResponse;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.dto.content.ContactTypeRequest;
+import com.ecnc.website.dto.content.ContactTypeResponse;
 import com.ecnc.website.dto.content.CustomerRequest;
 import com.ecnc.website.dto.content.CustomerResponse;
-import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioRequest;
@@ -29,6 +30,7 @@ import com.ecnc.website.service.CategoryService;
 import com.ecnc.website.service.ClientService;
 import com.ecnc.website.service.ContactService;
 import com.ecnc.website.service.ContactSubmissionService;
+import com.ecnc.website.service.ContactTypeService;
 import com.ecnc.website.service.CustomerService;
 import com.ecnc.website.service.PageService;
 import com.ecnc.website.service.PortfolioService;
@@ -65,6 +67,7 @@ public class AdminContentController {
     private final QAService qaService;
     private final ContactService contactService;
     private final ContactSubmissionService contactSubmissionService;
+    private final ContactTypeService contactTypeService;
     private final CustomerService customerService;
 
     @GetMapping("/users")
@@ -333,13 +336,39 @@ public class AdminContentController {
         return ApiResponse.success(null, "Customer deleted successfully");
     }
 
+    @GetMapping("/contact-types")
+    public ApiResponse<List<ContactTypeResponse>> getContactTypes() {
+        return ApiResponse.success(contactTypeService.findAll());
+    }
+
+    @GetMapping("/contact-types/{id}")
+    public ApiResponse<ContactTypeResponse> getContactType(@PathVariable Long id) {
+        return ApiResponse.success(contactTypeService.findById(id));
+    }
+
+    @PostMapping("/contact-types")
+    public ApiResponse<ContactTypeResponse> createContactType(@Valid @RequestBody ContactTypeRequest request) {
+        return ApiResponse.success(contactTypeService.create(request), "Contact type created successfully");
+    }
+
+    @PutMapping("/contact-types/{id}")
+    public ApiResponse<ContactTypeResponse> updateContactType(@PathVariable Long id, @Valid @RequestBody ContactTypeRequest request) {
+        return ApiResponse.success(contactTypeService.update(id, request), "Contact type updated successfully");
+    }
+
+    @DeleteMapping("/contact-types/{id}")
+    public ApiResponse<Void> deleteContactType(@PathVariable Long id) {
+        contactTypeService.delete(id);
+        return ApiResponse.success(null, "Contact type deleted successfully");
+    }
+
     @GetMapping("/contact-submissions")
     public ApiResponse<PagedResponse<ContactSubmissionResponse>> getContactSubmissions(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
         @RequestParam(required = false) String q,
         @RequestParam(required = false) Boolean read,
-        @RequestParam(required = false) ContactInquiryType inquiryType,
+        @RequestParam(required = false) String inquiryType,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to
     ) {

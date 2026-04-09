@@ -17,8 +17,6 @@ public interface CustomerMapper {
             .email(entity.getEmail())
             .company(entity.getCompany())
             .phone(entity.getPhone())
-            .inquiryType(entity.getInquiryType())
-            .lastSubject(entity.getLastSubject())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

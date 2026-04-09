@@ -2,8 +2,6 @@ package com.ecnc.website.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,11 +31,4 @@ public class Customer extends BaseEntity {
 
     @Column(length = 80)
     private String phone;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 40, columnDefinition = "varchar(40) default 'OTHER'")
-    private ContactInquiryType inquiryType;
-
-    @Column(length = 255)
-    private String lastSubject;
 }
