@@ -30,6 +30,14 @@ function toDateLabel(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 }
 
+function shorten(value, max = 140) {
+  const text = String(value || '');
+  if (text.length <= max) {
+    return text;
+  }
+  return `${text.slice(0, max - 1)}...`;
+}
+
 export default function AdminResourcePage() {
   const navigate = useNavigate();
   const { resource } = useParams();
@@ -221,6 +229,9 @@ export default function AdminResourcePage() {
 
   const listTitleField = schema.listTitleField || ['title', 'name', 'question', 'username', 'email'].find((key) => items.some((it) => it[key]));
   const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
+  const isBlogPostList = schema.endpoint === 'blog-posts';
+  const isQaList = schema.endpoint === 'qa';
+  const isRowListView = isBlogPostList || isQaList;
 
   return (
     <div className="space-y-8">
@@ -281,30 +292,76 @@ export default function AdminResourcePage() {
         {loading ? (
           <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-steel">Loading items...</p>
         ) : (
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {pagedItems.map((item) => (
-              <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : 'border-slate-200 bg-white'}`}>
-                <div>
-                  <p className="font-display text-2xl font-semibold text-ink">{item[listTitleField] || `Record #${item.id}`}</p>
-                  <p className="mt-2 text-sm leading-7 text-steel">{item[listSubtitleField] || 'No summary available.'}</p>
+          <>
+            {isRowListView ? (
+              <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white">
+                <div className="hidden grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3 md:grid">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">{isBlogPostList ? 'Blog Post' : 'Q&A'}</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Last Updated</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Actions</p>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
-                    <Eye size={14} /> View
-                  </button>
-                  <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                    <Pencil size={14} /> Edit
-                  </button>
-                  <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
-                    <Trash2 size={14} /> Delete
-                  </button>
-                </div>
-              </article>
-            ))}
-            {filteredItems.length === 0 && <p className="text-steel">No items found.</p>}
+
+                {pagedItems.length === 0 ? (
+                  <p className="px-5 py-6 text-sm text-steel">No items found.</p>
+                ) : (
+                  pagedItems.map((item) => (
+                    <article key={item.id} className={`border-b border-slate-100 px-5 py-4 last:border-b-0 ${selectedId === item.id ? 'bg-slate-50' : 'bg-white'}`}>
+                      <div className="grid gap-3 md:grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] md:items-center">
+                        <div>
+                          <p className="font-display text-2xl font-semibold text-ink">{isBlogPostList ? (item.title || `Record #${item.id}`) : (item.question || `Record #${item.id}`)}</p>
+                          {isBlogPostList ? (
+                            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-steel">/{item.slug || 'no-slug'}</p>
+                          ) : null}
+                          <p className="mt-2 text-sm leading-6 text-steel">
+                            {isBlogPostList
+                              ? shorten(item.excerpt || item.metaDescription || 'No summary available.')
+                              : shorten(item.answer || 'No answer available.')}
+                          </p>
+                        </div>
+                        <p className="text-sm text-steel">{toDateLabel(item.updatedAt)}</p>
+                        <div className="flex flex-wrap gap-2 md:justify-end">
+                          <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                            <Eye size={14} /> View
+                          </button>
+                          <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                            <Pencil size={14} /> Edit
+                          </button>
+                          <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                            <Trash2 size={14} /> Delete
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {pagedItems.map((item) => (
+                  <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : 'border-slate-200 bg-white'}`}>
+                    <div>
+                      <p className="font-display text-2xl font-semibold text-ink">{item[listTitleField] || `Record #${item.id}`}</p>
+                      <p className="mt-2 text-sm leading-7 text-steel">{item[listSubtitleField] || 'No summary available.'}</p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                        <Eye size={14} /> View
+                      </button>
+                      <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                        <Pencil size={14} /> Edit
+                      </button>
+                      <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                        <Trash2 size={14} /> Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+                {filteredItems.length === 0 && <p className="text-steel">No items found.</p>}
+              </div>
+            )}
 
             {filteredItems.length > pageSize && (
-              <div className="col-span-full mt-4 flex items-center justify-center gap-3">
+              <div className="mt-4 flex items-center justify-center gap-3">
                 <button
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
@@ -322,7 +379,7 @@ export default function AdminResourcePage() {
                 </button>
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
 
