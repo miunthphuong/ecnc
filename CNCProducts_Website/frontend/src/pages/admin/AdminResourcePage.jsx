@@ -5,6 +5,53 @@ import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 import { adminSchemas, getInitialForm } from '../../utils/adminSchemas';
 
+const SECTIONED_RESOURCE_LAYOUTS = {
+  services: [
+    { title: 'Service Basics', fields: ['title', 'slug', 'showInNavigation', 'navigationOrder'] },
+    { title: 'Content', fields: ['shortDescription', 'description'] },
+    { title: 'Media And SEO', fields: ['imageUrl', 'metaTitle', 'metaDescription'] },
+  ],
+  categories: [
+    { title: 'Category Details', fields: ['name', 'slug'] },
+  ],
+  'portfolio-items': [
+    { title: 'Portfolio Basics', fields: ['title', 'slug', 'coverImageUrl'] },
+    { title: 'Project Story', fields: ['challengeSummary', 'solutionSummary', 'description'] },
+    { title: 'SEO And Gallery', fields: ['metaTitle', 'metaDescription', 'imagesJson'] },
+  ],
+  clients: [
+    { title: 'Client Profile', fields: ['name', 'slug'] },
+    { title: 'Brand And Website', fields: ['logoUrl', 'websiteUrl', 'summary'] },
+  ],
+  pages: [
+    { title: 'Page Basics', fields: ['title', 'slug', 'navigationSection', 'showInNavigation', 'navigationOrder'] },
+    { title: 'Visual And SEO', fields: ['heroImageUrl', 'metaTitle', 'metaDescription'] },
+    { title: 'Page Content', fields: ['content'] },
+  ],
+  'contact-types': [
+    { title: 'Contact Type', fields: ['name', 'code', 'description'] },
+    { title: 'Status And Order', fields: ['active', 'displayOrder'] },
+  ],
+  contacts: [
+    { title: 'Contact Info', fields: ['email', 'phone', 'address'] },
+    { title: 'Support Details', fields: ['workingHours', 'mapEmbedUrl'] },
+  ],
+  users: [
+    { title: 'User Access', fields: ['username', 'password', 'role'] },
+  ],
+  'blog-posts': [
+    { title: 'Post Basics', fields: ['title', 'slug', 'publishedAt', 'categoryId'] },
+    { title: 'Content', fields: ['excerpt', 'content'] },
+    { title: 'Media And SEO', fields: ['coverImageUrl', 'metaTitle', 'metaDescription'] },
+  ],
+  qa: [
+    { title: 'Q&A Content', fields: ['question', 'answer'] },
+    { title: 'Display', fields: ['displayOrder'] },
+  ],
+};
+
+const SECTIONED_VIEW_ENDPOINTS = new Set(['services', 'categories', 'portfolio-items', 'clients', 'pages', 'contact-types', 'contacts', 'users', 'blog-posts', 'qa']);
+
 function normalizeListResponse(schema, response) {
   return schema.paginated ? (response.content || []) : response;
 }
@@ -167,10 +214,12 @@ export default function AdminResourcePage() {
     const deserialized = schema.deserialize ? schema.deserialize(item) : item;
     setSelectedId(item.id);
     setForm({ ...getInitialForm(schema), ...deserialized, password: '' });
+    setViewingItem(null);
     setError('');
   }
 
   function beginView(item) {
+    setSelectedId(null);
     setViewingItem(item);
   }
 
@@ -248,14 +297,64 @@ export default function AdminResourcePage() {
     return [];
   }
 
+  function renderFormField(field) {
+    return (
+      <>
+        <label className="admin-label">{field.label}</label>
+        {field.type === 'textarea' && (
+          <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+        )}
+        {field.type === 'select' && (
+          <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
+            <option value="">Select an option</option>
+            {fieldOptions(field).map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        )}
+        {field.type === 'datetime-local' && (
+          <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+        )}
+        {field.type === 'number' && (
+          <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+        )}
+        {['text', 'password'].includes(field.type) && (
+          <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+        )}
+        {field.type === 'image' && (
+          <div className="space-y-3">
+            <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+              <Upload size={14} /> Upload image
+              <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
+            </label>
+          </div>
+        )}
+        {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
+      </>
+    );
+  }
+
   const listTitleField = schema.listTitleField || ['title', 'name', 'question', 'username', 'email'].find((key) => items.some((it) => it[key]));
   const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
   const isBlogPostList = schema.endpoint === 'blog-posts';
   const isQaList = schema.endpoint === 'qa';
   const isCustomerResource = schema.endpoint === 'customers';
+  const isInlineInteractionResource = isBlogPostList || isQaList;
+  const sectionLayout = SECTIONED_RESOURCE_LAYOUTS[schema.endpoint] || null;
+  const useSectionedView = SECTIONED_VIEW_ENDPOINTS.has(schema.endpoint);
   const isRowListView = isBlogPostList || isQaList;
   const canDelete = role === 'ADMIN';
   const canToggleActive = !schema.noActiveToggle;
+  const fieldByName = Object.fromEntries(schema.fields.map((field) => [field.name, field]));
+  const declaredSectionFieldNames = new Set((sectionLayout || []).flatMap((section) => section.fields));
+  const additionalFields = schema.fields.filter((field) => !declaredSectionFieldNames.has(field.name));
+  const mergedSectionLayout = sectionLayout
+    ? [
+      ...sectionLayout,
+      ...(additionalFields.length > 0 ? [{ title: 'Additional Information', fields: additionalFields.map((field) => field.name) }] : []),
+    ]
+    : null;
 
   return (
     <div className="space-y-8">
@@ -356,7 +455,7 @@ export default function AdminResourcePage() {
                   <p className="px-5 py-6 text-sm text-steel">No items found.</p>
                 ) : (
                   pagedItems.map((item) => (
-                    <article key={item.id} className={`border-b px-5 py-4 last:border-b-0 ${item.active === false ? 'border-amber-200 bg-amber-50/70' : 'border-slate-100'} ${selectedId === item.id ? 'bg-slate-50' : item.active === false ? 'bg-amber-50/70' : 'bg-white'}`}>
+                    <article key={item.id} className={`border-b px-5 py-4 last:border-b-0 ${item.active === false ? 'border-amber-200 bg-amber-50/70' : 'border-slate-100'} ${selectedId === item.id || viewingItem?.id === item.id ? 'bg-slate-50' : item.active === false ? 'bg-amber-50/70' : 'bg-white'}`}>
                       <div className="grid gap-3 md:grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] md:items-center">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -396,6 +495,90 @@ export default function AdminResourcePage() {
                           ) : null}
                         </div>
                       </div>
+
+                      {isInlineInteractionResource && selectedId === item.id ? (
+                        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
+                          <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">Update</p>
+                          <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+                            <div className="space-y-5">
+                              {(mergedSectionLayout || [{ title: `${schema.title} Information`, fields: schema.fields.map((field) => field.name) }]).map((section) => (
+                                <div key={section.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{section.title}</p>
+                                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                                    {section.fields
+                                      .map((name) => fieldByName[name])
+                                      .filter(Boolean)
+                                      .map((field) => {
+                                        const expandedField = field.type === 'textarea'
+                                          || field.type === 'image'
+                                          || ['content', 'description', 'metaDescription', 'excerpt', 'answer', 'imagesJson'].includes(field.name);
+                                        return (
+                                          <div key={field.name} className={expandedField ? 'md:col-span-2' : ''}>
+                                            {renderFormField(field)}
+                                          </div>
+                                        );
+                                      })}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {error && <p className="text-sm text-red-600">{error}</p>}
+
+                            <div className="flex flex-wrap gap-3">
+                              <button disabled={saving} className="rounded-full bg-ink px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white">
+                                {saving ? 'Saving...' : 'Update Item'}
+                              </button>
+                              <button type="button" onClick={beginCreate} className="rounded-full border border-slate-300 px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-steel">
+                                Cancel update
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      ) : null}
+
+                      {isInlineInteractionResource && viewingItem?.id === item.id ? (
+                        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
+                          <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">View Record</p>
+                          <div className="mt-4 space-y-5">
+                            {(mergedSectionLayout || [{ title: `${schema.title} Information`, fields: schema.fields.map((field) => field.name) }]).map((section) => (
+                              <div key={section.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                                <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{section.title}</p>
+                                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                                  {section.fields
+                                    .map((name) => fieldByName[name])
+                                    .filter(Boolean)
+                                    .filter((field) => field.name !== 'password')
+                                    .map((field) => (
+                                      <div key={field.name} className={field.type === 'textarea' ? 'md:col-span-2' : ''}>
+                                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">{field.label}</p>
+                                        <p className="mt-1 break-words text-sm text-ink">{formatValue(viewingItem[field.name])}</p>
+                                      </div>
+                                    ))}
+                                </div>
+                              </div>
+                            ))}
+
+                            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                              <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">System Information</p>
+                              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">ID</p>
+                                  <p className="mt-1 text-sm text-ink">{formatValue(viewingItem.id)}</p>
+                                </div>
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Created At</p>
+                                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.createdAt)}</p>
+                                </div>
+                                <div>
+                                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Updated At</p>
+                                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.updatedAt)}</p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ) : null}
                     </article>
                   ))
                 )}
@@ -462,7 +645,7 @@ export default function AdminResourcePage() {
         )}
       </div>
 
-      {selectedId ? (
+      {selectedId && !isInlineInteractionResource ? (
         <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Update</p>
           <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{isCustomerResource ? 'Update customer' : 'Update item'}</h2>
@@ -522,41 +705,28 @@ export default function AdminResourcePage() {
                 </div>
               </div>
             ) : (
-              schema.fields.map((field) => (
-                <div key={field.name}>
-                  <label className="admin-label">{field.label}</label>
-                  {field.type === 'textarea' && (
-                    <textarea className="admin-textarea" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                  )}
-                  {field.type === 'select' && (
-                    <select className="admin-select" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })}>
-                      <option value="">Select an option</option>
-                      {fieldOptions(field).map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
-                  )}
-                  {field.type === 'datetime-local' && (
-                    <input type="datetime-local" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                  )}
-                  {field.type === 'number' && (
-                    <input type="number" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                  )}
-                  {['text', 'password'].includes(field.type) && (
-                    <input type={field.type} className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                  )}
-                  {field.type === 'image' && (
-                    <div className="space-y-3">
-                      <input type="text" className="admin-input" value={form[field.name] ?? ''} onChange={(event) => setForm({ ...form, [field.name]: event.target.value })} />
-                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-                        <Upload size={14} /> Upload image
-                        <input type="file" className="hidden" accept="image/*" onChange={(event) => handleUpload(field.name, event.target.files?.[0])} />
-                      </label>
+              <div className="space-y-5">
+                {(mergedSectionLayout || [{ title: `${schema.title} Information`, fields: schema.fields.map((field) => field.name) }]).map((section) => (
+                  <div key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{section.title}</p>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
+                      {section.fields
+                        .map((name) => fieldByName[name])
+                        .filter(Boolean)
+                        .map((field) => {
+                          const expandedField = field.type === 'textarea'
+                            || field.type === 'image'
+                            || ['content', 'description', 'metaDescription', 'excerpt', 'answer', 'imagesJson'].includes(field.name);
+                          return (
+                            <div key={field.name} className={expandedField ? 'md:col-span-2' : ''}>
+                              {renderFormField(field)}
+                            </div>
+                          );
+                        })}
                     </div>
-                  )}
-                  {field.helper && <p className="mt-2 text-xs text-steel">{field.helper}</p>}
-                </div>
-              ))
+                  </div>
+                ))}
+              </div>
             )}
 
             {error && <p className="text-sm text-red-600">{error}</p>}
@@ -573,7 +743,7 @@ export default function AdminResourcePage() {
         </div>
       ) : null}
 
-      {viewingItem ? (
+      {viewingItem && !isInlineInteractionResource ? (
         <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">View Record</p>
           {isCustomerResource ? (
@@ -612,15 +782,64 @@ export default function AdminResourcePage() {
                 </div>
               </div>
             </div>
+          ) : useSectionedView ? (
+            <div className="mt-4 space-y-5">
+              {(mergedSectionLayout || [{ title: `${schema.title} Information`, fields: schema.fields.map((field) => field.name) }]).map((section) => (
+                <div key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{section.title}</p>
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    {section.fields
+                      .map((name) => fieldByName[name])
+                      .filter(Boolean)
+                      .filter((field) => field.name !== 'password')
+                      .map((field) => (
+                        <div key={field.name} className={field.type === 'textarea' ? 'md:col-span-2' : ''}>
+                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">{field.label}</p>
+                          <p className="mt-1 break-words text-sm text-ink">{formatValue(viewingItem[field.name])}</p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">System Information</p>
+                <div className="mt-4 grid gap-3 md:grid-cols-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">ID</p>
+                    <p className="mt-1 text-sm text-ink">{formatValue(viewingItem.id)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Created At</p>
+                    <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.createdAt)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Updated At</p>
+                    <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.updatedAt)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           ) : (
-            <div className="mt-4 grid gap-2 text-sm text-steel">
-              {Object.entries(viewingItem)
-                .filter(([key]) => key !== 'createdAt' && key !== 'updatedAt')
-                .map(([key, value]) => (
-                  <p key={key}><span className="font-semibold text-ink">{toTitleLabel(key)}:</span> {formatValue(value)}</p>
-                ))}
-              <p><span className="font-semibold text-ink">Created At:</span> {toDateLabel(viewingItem.createdAt)}</p>
-              <p><span className="font-semibold text-ink">Updated At:</span> {toDateLabel(viewingItem.updatedAt)}</p>
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="grid gap-3 md:grid-cols-2">
+                {Object.entries(viewingItem)
+                  .filter(([key]) => key !== 'createdAt' && key !== 'updatedAt')
+                  .map(([key, value]) => (
+                    <div key={key}>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">{toTitleLabel(key)}</p>
+                      <p className="mt-1 break-words text-sm text-ink">{formatValue(value)}</p>
+                    </div>
+                  ))}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Created At</p>
+                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.createdAt)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Updated At</p>
+                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.updatedAt)}</p>
+                </div>
+              </div>
             </div>
           )}
         </div>

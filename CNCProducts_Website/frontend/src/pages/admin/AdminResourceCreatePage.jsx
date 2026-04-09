@@ -5,6 +5,42 @@ import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 import { adminSchemas, getInitialForm } from '../../utils/adminSchemas';
 
+const SECTIONED_RESOURCE_LAYOUTS = {
+  services: [
+    { title: 'Service Basics', fields: ['title', 'slug', 'showInNavigation', 'navigationOrder'] },
+    { title: 'Content', fields: ['shortDescription', 'description'] },
+    { title: 'Media And SEO', fields: ['imageUrl', 'metaTitle', 'metaDescription'] },
+  ],
+  categories: [
+    { title: 'Category Details', fields: ['name', 'slug'] },
+  ],
+  'portfolio-items': [
+    { title: 'Portfolio Basics', fields: ['title', 'slug', 'coverImageUrl'] },
+    { title: 'Project Story', fields: ['challengeSummary', 'solutionSummary', 'description'] },
+    { title: 'SEO And Gallery', fields: ['metaTitle', 'metaDescription', 'imagesJson'] },
+  ],
+  clients: [
+    { title: 'Client Profile', fields: ['name', 'slug'] },
+    { title: 'Brand And Website', fields: ['logoUrl', 'websiteUrl', 'summary'] },
+  ],
+  pages: [
+    { title: 'Page Basics', fields: ['title', 'slug', 'navigationSection', 'showInNavigation', 'navigationOrder'] },
+    { title: 'Visual And SEO', fields: ['heroImageUrl', 'metaTitle', 'metaDescription'] },
+    { title: 'Page Content', fields: ['content'] },
+  ],
+  'contact-types': [
+    { title: 'Contact Type', fields: ['name', 'code', 'description'] },
+    { title: 'Status And Order', fields: ['active', 'displayOrder'] },
+  ],
+  contacts: [
+    { title: 'Contact Info', fields: ['email', 'phone', 'address'] },
+    { title: 'Support Details', fields: ['workingHours', 'mapEmbedUrl'] },
+  ],
+  users: [
+    { title: 'User Access', fields: ['username', 'password', 'role'] },
+  ],
+};
+
 export default function AdminResourceCreatePage() {
   const { resource } = useParams();
   const navigate = useNavigate();
@@ -17,6 +53,7 @@ export default function AdminResourceCreatePage() {
   const [error, setError] = useState('');
   const [selectOptions, setSelectOptions] = useState({ categories: [] });
   const isCustomerResource = schema?.endpoint === 'customers';
+  const sectionLayout = schema ? SECTIONED_RESOURCE_LAYOUTS[schema.endpoint] || null : null;
 
   useEffect(() => {
     if (!schema) {
@@ -65,6 +102,83 @@ export default function AdminResourceCreatePage() {
     return [];
   }
 
+  function renderFormField(field) {
+    return (
+      <>
+        <label className="admin-label">{field.label}</label>
+        {field.type === 'textarea' ? (
+          <textarea
+            className="admin-textarea"
+            value={form[field.name] ?? ''}
+            onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+          />
+        ) : null}
+
+        {field.type === 'select' ? (
+          <select
+            className="admin-select"
+            value={form[field.name] ?? ''}
+            onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+          >
+            <option value="">Select an option</option>
+            {fieldOptions(field).map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        ) : null}
+
+        {field.type === 'datetime-local' ? (
+          <input
+            type="datetime-local"
+            className="admin-input"
+            value={form[field.name] ?? ''}
+            onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+          />
+        ) : null}
+
+        {field.type === 'number' ? (
+          <input
+            type="number"
+            className="admin-input"
+            value={form[field.name] ?? ''}
+            onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+          />
+        ) : null}
+
+        {['text', 'password'].includes(field.type) ? (
+          <input
+            type={field.type}
+            className="admin-input"
+            value={form[field.name] ?? ''}
+            onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+          />
+        ) : null}
+
+        {field.type === 'image' ? (
+          <div className="space-y-3">
+            <input
+              type="text"
+              className="admin-input"
+              value={form[field.name] ?? ''}
+              onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
+            />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
+              <Upload size={14} /> Upload image
+              <input
+                type="file"
+                className="hidden"
+                accept="image/*"
+                onChange={(event) => handleUpload(field.name, event.target.files?.[0])}
+              />
+            </label>
+          </div>
+        ) : null}
+
+        {field.helper ? <p className="mt-2 text-xs text-steel">{field.helper}</p> : null}
+      </>
+    );
+  }
+
   async function handleUpload(fieldName, file) {
     if (!file) {
       return;
@@ -96,6 +210,16 @@ export default function AdminResourceCreatePage() {
   if (!schema) {
     return null;
   }
+
+  const fieldByName = Object.fromEntries(schema.fields.map((field) => [field.name, field]));
+  const declaredSectionFieldNames = new Set((sectionLayout || []).flatMap((section) => section.fields));
+  const additionalFields = schema.fields.filter((field) => !declaredSectionFieldNames.has(field.name));
+  const mergedSectionLayout = sectionLayout
+    ? [
+      ...sectionLayout,
+      ...(additionalFields.length > 0 ? [{ title: 'Additional Information', fields: additionalFields.map((field) => field.name) }] : []),
+    ]
+    : null;
 
   return (
     <div className="space-y-6">
@@ -173,80 +297,28 @@ export default function AdminResourceCreatePage() {
               </div>
             </div>
           ) : (
-            schema.fields.map((field) => (
-              <div key={field.name}>
-                <label className="admin-label">{field.label}</label>
-                {field.type === 'textarea' ? (
-                  <textarea
-                    className="admin-textarea"
-                    value={form[field.name] ?? ''}
-                    onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                  />
-                ) : null}
-
-                {field.type === 'select' ? (
-                  <select
-                    className="admin-select"
-                    value={form[field.name] ?? ''}
-                    onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                  >
-                    <option value="">Select an option</option>
-                    {fieldOptions(field).map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
-                    ))}
-                  </select>
-                ) : null}
-
-                {field.type === 'datetime-local' ? (
-                  <input
-                    type="datetime-local"
-                    className="admin-input"
-                    value={form[field.name] ?? ''}
-                    onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                  />
-                ) : null}
-
-                {field.type === 'number' ? (
-                  <input
-                    type="number"
-                    className="admin-input"
-                    value={form[field.name] ?? ''}
-                    onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                  />
-                ) : null}
-
-                {['text', 'password'].includes(field.type) ? (
-                  <input
-                    type={field.type}
-                    className="admin-input"
-                    value={form[field.name] ?? ''}
-                    onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                  />
-                ) : null}
-
-                {field.type === 'image' ? (
-                  <div className="space-y-3">
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={form[field.name] ?? ''}
-                      onChange={(event) => setForm((previous) => ({ ...previous, [field.name]: event.target.value }))}
-                    />
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
-                      <Upload size={14} /> Upload image
-                      <input
-                        type="file"
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(event) => handleUpload(field.name, event.target.files?.[0])}
-                      />
-                    </label>
+            <div className="space-y-5">
+              {(mergedSectionLayout || [{ title: `${schema.title} Information`, fields: schema.fields.map((field) => field.name) }]).map((section) => (
+                <div key={section.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{section.title}</p>
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    {section.fields
+                      .map((name) => fieldByName[name])
+                      .filter(Boolean)
+                      .map((field) => {
+                        const expandedField = field.type === 'textarea'
+                          || field.type === 'image'
+                          || ['content', 'description', 'metaDescription', 'excerpt', 'answer', 'imagesJson'].includes(field.name);
+                        return (
+                          <div key={field.name} className={expandedField ? 'md:col-span-2' : ''}>
+                            {renderFormField(field)}
+                          </div>
+                        );
+                      })}
                   </div>
-                ) : null}
-
-                {field.helper ? <p className="mt-2 text-xs text-steel">{field.helper}</p> : null}
-              </div>
-            ))
+                </div>
+              ))}
+            </div>
           )}
 
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
