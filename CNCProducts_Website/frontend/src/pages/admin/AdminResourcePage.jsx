@@ -38,6 +38,15 @@ function shorten(value, max = 140) {
   return `${text.slice(0, max - 1)}...`;
 }
 
+function toTitleLabel(value) {
+  return String(value || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^./, (char) => char.toUpperCase());
+}
+
 export default function AdminResourcePage() {
   const navigate = useNavigate();
   const { resource } = useParams();
@@ -243,6 +252,7 @@ export default function AdminResourcePage() {
   const listSubtitleField = schema.listSubtitleField || ['slug', 'shortDescription', 'summary', 'address', 'role', 'excerpt'].find((key) => items.some((it) => it[key]));
   const isBlogPostList = schema.endpoint === 'blog-posts';
   const isQaList = schema.endpoint === 'qa';
+  const isCustomerResource = schema.endpoint === 'customers';
   const isRowListView = isBlogPostList || isQaList;
   const canDelete = role === 'ADMIN';
   const canToggleActive = !schema.noActiveToggle;
@@ -510,13 +520,53 @@ export default function AdminResourcePage() {
       {viewingItem ? (
         <div className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">View Record</p>
-          <div className="mt-4 grid gap-2 text-sm text-steel">
-            {Object.entries(viewingItem).map(([key, value]) => (
-              <p key={key}><span className="font-semibold text-ink">{key}:</span> {formatValue(value)}</p>
-            ))}
-            <p><span className="font-semibold text-ink">createdAt:</span> {toDateLabel(viewingItem.createdAt)}</p>
-            <p><span className="font-semibold text-ink">updatedAt:</span> {toDateLabel(viewingItem.updatedAt)}</p>
-          </div>
+          {isCustomerResource ? (
+            <div className="mt-4 space-y-5">
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Name</p>
+                  <p className="mt-1 text-base font-semibold text-ink">{formatValue(viewingItem.name)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Email</p>
+                  <p className="mt-1 break-all text-base font-semibold text-ink">{formatValue(viewingItem.email)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Company</p>
+                  <p className="mt-1 text-sm text-ink">{formatValue(viewingItem.company)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Phone</p>
+                  <p className="mt-1 text-sm text-ink">{formatValue(viewingItem.phone)}</p>
+                </div>
+              </div>
+
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">ID</p>
+                  <p className="mt-1 text-sm font-semibold text-ink">{formatValue(viewingItem.id)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Created</p>
+                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.createdAt)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-steel">Updated</p>
+                  <p className="mt-1 text-sm text-ink">{toDateLabel(viewingItem.updatedAt)}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-2 text-sm text-steel">
+              {Object.entries(viewingItem)
+                .filter(([key]) => key !== 'createdAt' && key !== 'updatedAt')
+                .map(([key, value]) => (
+                  <p key={key}><span className="font-semibold text-ink">{toTitleLabel(key)}:</span> {formatValue(value)}</p>
+                ))}
+              <p><span className="font-semibold text-ink">Created At:</span> {toDateLabel(viewingItem.createdAt)}</p>
+              <p><span className="font-semibold text-ink">Updated At:</span> {toDateLabel(viewingItem.updatedAt)}</p>
+            </div>
+          )}
         </div>
       ) : null}
 
