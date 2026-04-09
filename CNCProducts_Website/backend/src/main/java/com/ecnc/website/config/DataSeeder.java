@@ -79,6 +79,7 @@ public class DataSeeder {
         safeUpdate("update pages set deleted = false where deleted is null");
         safeUpdate("update services set deleted = false where deleted is null");
         safeUpdate("update users set deleted = false where deleted is null");
+        safeUpdate("update contact_submissions set inquiry_type = 'OTHER' where inquiry_type is null");
     }
 
     private void safeUpdate(String sql) {
@@ -149,8 +150,8 @@ public class DataSeeder {
         jdbcTemplate.update(
             """
                 insert into contact_submissions
-                (name, email, company, phone, subject, message, read, created_at, updated_at, deleted)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (name, email, company, phone, subject, message, inquiry_type, read, created_at, updated_at, deleted)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             "Stats Seed Contact " + index,
             "stats-seed-" + index + "@example.test",
@@ -158,6 +159,7 @@ public class DataSeeder {
             "+1 (555) 000-" + String.format("%04d", index),
             "Dashboard Trend Test #" + index,
             "Synthetic contact submission used for dashboard range testing.",
+            inquiryTypeByIndex(index),
             Boolean.FALSE,
             createdAt,
             updatedAt,
@@ -580,5 +582,10 @@ public class DataSeeder {
 
     private String photo(int index) {
         return String.format("/images/cnc/photos/cnc-photo-%02d.jpg", index);
+    }
+
+    private String inquiryTypeByIndex(int index) {
+        String[] types = {"SERVICE_REQUEST", "SERVICE_DISCOVERY", "COMPANY_INFO", "PARTNERSHIP", "OTHER"};
+        return types[index % types.length];
     }
 }

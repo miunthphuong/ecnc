@@ -3,6 +3,7 @@ package com.ecnc.website.service.impl;
 import com.ecnc.website.dto.common.PagedResponse;
 import com.ecnc.website.dto.content.ContactSubmissionRequest;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.repository.ContactSubmissionRepository;
@@ -35,6 +36,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .phone(request.getPhone())
             .subject(request.getSubject())
             .message(request.getMessage())
+            .inquiryType(request.getInquiryType() == null ? ContactInquiryType.OTHER : request.getInquiryType())
             .read(false)
             .build();
         ContactSubmission saved = repository.save(submission);
@@ -83,6 +85,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .phone(s.getPhone())
             .subject(s.getSubject())
             .message(s.getMessage())
+            .inquiryType(s.getInquiryType())
             .read(s.isRead())
             .createdAt(s.getCreatedAt())
             .build();
@@ -99,7 +102,8 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("email")), pattern),
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("company")), pattern),
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("subject")), pattern),
-                    criteriaBuilder.like(criteriaBuilder.lower(root.get("message")), pattern)
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("message")), pattern),
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("inquiryType").as(String.class)), pattern)
                 ));
             }
 
@@ -147,6 +151,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             + "Email: " + submission.getEmail() + "\n"
             + "Company: " + nullSafe(submission.getCompany()) + "\n"
             + "Phone: " + nullSafe(submission.getPhone()) + "\n"
+                + "Inquiry type: " + (submission.getInquiryType() == null ? "OTHER" : submission.getInquiryType().name()) + "\n"
             + "Subject: " + nullSafe(submission.getSubject()) + "\n\n"
             + "Message:\n" + submission.getMessage();
     }

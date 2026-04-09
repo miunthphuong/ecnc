@@ -12,6 +12,18 @@ function formatDate(value) {
   return date.toLocaleString();
 }
 
+function formatInquiryType(value) {
+  const labels = {
+    SERVICE_REQUEST: 'Request CNC machining services',
+    SERVICE_DISCOVERY: 'Explore service capabilities',
+    COMPANY_INFO: 'Learn about your company',
+    PARTNERSHIP: 'Partnership opportunity',
+    OTHER: 'Other inquiry',
+  };
+
+  return labels[value] || 'Other inquiry';
+}
+
 export default function AdminContactSubmissionsPage() {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -202,6 +214,7 @@ export default function AdminContactSubmissionsPage() {
               </div>
 
               {item.subject && <p className="mt-4 text-sm font-semibold text-ink">Subject: {item.subject}</p>}
+              <p className="mt-1 text-sm text-steel">Contact type: {formatInquiryType(item.inquiryType)}</p>
               {item.phone && <p className="mt-1 text-sm text-steel">Phone: {item.phone}</p>}
 
               <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-7 text-steel">

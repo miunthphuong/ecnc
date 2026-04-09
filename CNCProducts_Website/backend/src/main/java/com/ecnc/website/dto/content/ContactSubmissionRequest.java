@@ -1,5 +1,6 @@
 package com.ecnc.website.dto.content;
 
+import com.ecnc.website.entity.ContactInquiryType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -31,4 +32,6 @@ public class ContactSubmissionRequest {
     @NotBlank
     @Size(max = 5000)
     private String message;
+
+    private ContactInquiryType inquiryType;
 }

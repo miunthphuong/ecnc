@@ -4,7 +4,23 @@ import SectionHeading from '../components/SectionHeading';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { contentService } from '../services/contentService';
 
-const INITIAL_FORM = { name: '', email: '', company: '', phone: '', subject: '', message: '' };
+const CONTACT_INQUIRY_OPTIONS = [
+  { value: 'SERVICE_REQUEST', label: 'Request CNC machining services' },
+  { value: 'SERVICE_DISCOVERY', label: 'Explore service capabilities' },
+  { value: 'COMPANY_INFO', label: 'Learn about your company' },
+  { value: 'PARTNERSHIP', label: 'Partnership opportunity' },
+  { value: 'OTHER', label: 'Other inquiry' },
+];
+
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  company: '',
+  phone: '',
+  subject: '',
+  message: '',
+  inquiryType: 'SERVICE_REQUEST',
+};
 
 export default function ContactPage() {
   const [contacts, setContacts] = useState(null);
@@ -268,6 +284,24 @@ export default function ContactPage() {
                     placeholder="e.g. 5-axis milling quote for aerospace bracket"
                     className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="cf-inquiry-type" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
+                    Contact type <span className="text-ember">*</span>
+                  </label>
+                  <select
+                    id="cf-inquiry-type"
+                    name="inquiryType"
+                    required
+                    value={form.inquiryType}
+                    onChange={handleChange}
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                  >
+                    {CONTACT_INQUIRY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Message */}

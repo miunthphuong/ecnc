@@ -1,5 +1,6 @@
 package com.ecnc.website.dto.content;
 
+import com.ecnc.website.entity.ContactInquiryType;
 import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,6 +16,7 @@ public class ContactSubmissionResponse {
     private final String phone;
     private final String subject;
     private final String message;
+    private final ContactInquiryType inquiryType;
     private final boolean read;
     private final Instant createdAt;
 }
