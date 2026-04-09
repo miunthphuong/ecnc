@@ -19,7 +19,7 @@ const INITIAL_FORM = {
   phone: '',
   subject: '',
   message: '',
-  inquiryType: 'SERVICE_REQUEST',
+  inquiryType: '',
 };
 
 export default function ContactPage() {
@@ -44,6 +44,11 @@ export default function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.inquiryType) {
+      setSubmitState('error');
+      setErrorMessage('Please select a contact type.');
+      return;
+    }
     setSubmitState('loading');
     setErrorMessage('');
     try {
@@ -298,6 +303,7 @@ export default function ContactPage() {
                     onChange={handleChange}
                     className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
                   >
+                    <option value="" disabled>Select contact type</option>
                     {CONTACT_INQUIRY_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}

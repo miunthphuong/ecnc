@@ -36,7 +36,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .phone(request.getPhone())
             .subject(request.getSubject())
             .message(request.getMessage())
-            .inquiryType(request.getInquiryType() == null ? ContactInquiryType.OTHER : request.getInquiryType())
+            .inquiryType(request.getInquiryType())
             .read(false)
             .build();
         ContactSubmission saved = repository.save(submission);
@@ -47,8 +47,8 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PagedResponse<ContactSubmissionResponse> findAll(int page, int size, String query, Boolean read, Instant from, Instant to) {
-        Specification<ContactSubmission> specification = buildSpecification(query, read, from, to);
+    public PagedResponse<ContactSubmissionResponse> findAll(int page, int size, String query, Boolean read, ContactInquiryType inquiryType, Instant from, Instant to) {
+        Specification<ContactSubmission> specification = buildSpecification(query, read, inquiryType, from, to);
         var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         var result = repository.findAll(specification, pageable);
         return PagedResponse.<ContactSubmissionResponse>builder()
@@ -91,7 +91,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .build();
     }
 
-    private Specification<ContactSubmission> buildSpecification(String query, Boolean read, Instant from, Instant to) {
+    private Specification<ContactSubmission> buildSpecification(String query, Boolean read, ContactInquiryType inquiryType, Instant from, Instant to) {
         return (root, criteriaQuery, criteriaBuilder) -> {
             var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
 
@@ -109,6 +109,10 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
 
             if (read != null) {
                 predicates.add(criteriaBuilder.equal(root.get("read"), read));
+            }
+
+            if (inquiryType != null) {
+                predicates.add(criteriaBuilder.equal(root.get("inquiryType"), inquiryType));
             }
 
             if (from != null) {

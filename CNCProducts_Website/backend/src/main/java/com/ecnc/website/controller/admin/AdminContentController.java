@@ -11,6 +11,7 @@ import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactRequest;
 import com.ecnc.website.dto.content.ContactResponse;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.entity.ContactInquiryType;
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioRequest;
@@ -308,10 +309,11 @@ public class AdminContentController {
         @RequestParam(defaultValue = "20") int size,
         @RequestParam(required = false) String q,
         @RequestParam(required = false) Boolean read,
+        @RequestParam(required = false) ContactInquiryType inquiryType,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to
     ) {
-        return ApiResponse.success(contactSubmissionService.findAll(page, size, q, read, from, to));
+        return ApiResponse.success(contactSubmissionService.findAll(page, size, q, read, inquiryType, from, to));
     }
 
     @PutMapping("/contact-submissions/{id}/read")

@@ -33,12 +33,14 @@ export default function AdminContactSubmissionsPage() {
   const [totalElements, setTotalElements] = useState(0);
   const [query, setQuery] = useState('');
   const [readFilter, setReadFilter] = useState('all');
+  const [inquiryTypeFilter, setInquiryTypeFilter] = useState('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
   function buildFilterParams(page, overrides = {}) {
     const nextQuery = overrides.query ?? query;
     const nextReadFilter = overrides.readFilter ?? readFilter;
+    const nextInquiryTypeFilter = overrides.inquiryTypeFilter ?? inquiryTypeFilter;
     const nextFromDate = overrides.fromDate ?? fromDate;
     const nextToDate = overrides.toDate ?? toDate;
     const params = { page, size: 20 };
@@ -47,6 +49,9 @@ export default function AdminContactSubmissionsPage() {
     }
     if (nextReadFilter !== 'all') {
       params.read = nextReadFilter === 'read';
+    }
+    if (nextInquiryTypeFilter !== 'all') {
+      params.inquiryType = nextInquiryTypeFilter;
     }
     if (nextFromDate) {
       params.from = new Date(`${nextFromDate}T00:00:00`).toISOString();
@@ -84,9 +89,10 @@ export default function AdminContactSubmissionsPage() {
   function clearFilters() {
     setQuery('');
     setReadFilter('all');
+    setInquiryTypeFilter('all');
     setFromDate('');
     setToDate('');
-    loadSubmissions(0, { query: '', readFilter: 'all', fromDate: '', toDate: '' });
+    loadSubmissions(0, { query: '', readFilter: 'all', inquiryTypeFilter: 'all', fromDate: '', toDate: '' });
   }
 
   async function handleMarkRead(id) {
@@ -115,7 +121,7 @@ export default function AdminContactSubmissionsPage() {
       <p className="mt-2 text-sm text-steel">Messages submitted from the public contact form.</p>
 
       <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
             <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">Search</label>
             <input
@@ -136,6 +142,25 @@ export default function AdminContactSubmissionsPage() {
               <option value="all">All</option>
               <option value="unread">Unread</option>
               <option value="read">Read</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">Contact type</label>
+            <select
+              value={inquiryTypeFilter}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                setInquiryTypeFilter(nextValue);
+                loadSubmissions(0, { inquiryTypeFilter: nextValue });
+              }}
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
+            >
+              <option value="all">All</option>
+              <option value="SERVICE_REQUEST">Request CNC machining services</option>
+              <option value="SERVICE_DISCOVERY">Explore service capabilities</option>
+              <option value="COMPANY_INFO">Learn about your company</option>
+              <option value="PARTNERSHIP">Partnership opportunity</option>
+              <option value="OTHER">Other inquiry</option>
             </select>
           </div>
           <div>
