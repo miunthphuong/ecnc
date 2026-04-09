@@ -8,12 +8,26 @@ const SERIES = [
 ];
 
 export default function DashboardCharts({ trend = [], stats, rangeType, fromDate, toDate }) {
+  const [selectedKeys, setSelectedKeys] = useState(() => SERIES.map((series) => series.key));
   const aggregation = aggregateTrend(trend, rangeType);
   const totalBySeries = SERIES.map((series) => ({
     ...series,
     value: Number(stats?.[series.key] ?? 0),
   }));
   const totalInRange = totalBySeries.reduce((sum, item) => sum + item.value, 0);
+
+  function toggleSeries(key) {
+    setSelectedKeys((current) => {
+      const exists = current.includes(key);
+      if (exists) {
+        if (current.length === 1) {
+          return current;
+        }
+        return current.filter((item) => item !== key);
+      }
+      return [...current, key];
+    });
+  }
 
   return (
     <div className="mt-10 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
@@ -24,7 +38,12 @@ export default function DashboardCharts({ trend = [], stats, rangeType, fromDate
           description="Tracks how each content type accumulated across the selected date range."
           meta={getAggregationLabel(aggregation.mode, fromDate, toDate)}
         >
-          <LineGrowthChart trend={aggregation.points} mode={aggregation.mode} />
+          <LineGrowthChart
+            trend={aggregation.points}
+            mode={aggregation.mode}
+            selectedKeys={selectedKeys}
+            onToggleSeries={toggleSeries}
+          />
         </ChartCard>
 
         <ChartCard
@@ -33,7 +52,12 @@ export default function DashboardCharts({ trend = [], stats, rangeType, fromDate
           description="Stacked columns show how many new submissions or records were added on each day."
           meta={getAggregationLabel(aggregation.mode, fromDate, toDate)}
         >
-          <StackedColumnChart trend={aggregation.points} mode={aggregation.mode} />
+          <StackedColumnChart
+            trend={aggregation.points}
+            mode={aggregation.mode}
+            selectedKeys={selectedKeys}
+            onToggleSeries={toggleSeries}
+          />
         </ChartCard>
       </div>
 
@@ -62,7 +86,7 @@ function ChartCard({ eyebrow, title, description, meta, children }) {
   );
 }
 
-function LineGrowthChart({ trend, mode }) {
+function LineGrowthChart({ trend, mode, selectedKeys, onToggleSeries }) {
   const [activeIndex, setActiveIndex] = useState(null);
 
   if (!trend.length) {
@@ -93,7 +117,8 @@ function LineGrowthChart({ trend, mode }) {
   const padding = { top: 16, right: 18, bottom: 38, left: 40 };
   const innerWidth = width - padding.left - padding.right;
   const innerHeight = height - padding.top - padding.bottom;
-  const maxValue = Math.max(1, ...cumulativeTrend.flatMap((point) => SERIES.map((series) => point[series.key])));
+  const activeSeries = SERIES.filter((series) => selectedKeys.includes(series.key));
+  const maxValue = Math.max(1, ...cumulativeTrend.flatMap((point) => activeSeries.map((series) => point[series.key])));
   const ticks = getYAxisTicks(maxValue, 4);
   const labelIndexes = getLabelIndexes(cumulativeTrend.length, 6);
   const activePoint = activeIndex == null ? null : cumulativeTrend[activeIndex];
@@ -101,7 +126,7 @@ function LineGrowthChart({ trend, mode }) {
 
   return (
     <div className="relative">
-      <Legend />
+      <Legend selectedKeys={selectedKeys} onToggleSeries={onToggleSeries} />
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-5 w-full overflow-visible">
         {ticks.map((tick) => {
           const y = padding.top + innerHeight - (tick / maxValue) * innerHeight;
@@ -115,7 +140,7 @@ function LineGrowthChart({ trend, mode }) {
           );
         })}
 
-        {SERIES.map((series) => {
+        {activeSeries.map((series) => {
           const path = cumulativeTrend
             .map((point, index) => {
               const x = padding.left + getX(index, cumulativeTrend.length, innerWidth);
@@ -128,7 +153,7 @@ function LineGrowthChart({ trend, mode }) {
         })}
 
         {activePoint
-          ? SERIES.map((series) => {
+          ? activeSeries.map((series) => {
               const y = padding.top + innerHeight - (activePoint[series.key] / maxValue) * innerHeight;
               return <circle key={series.key} cx={activeX} cy={y} r="4.5" fill={series.color} stroke="#ffffff" strokeWidth="2" />;
             })
@@ -159,12 +184,12 @@ function LineGrowthChart({ trend, mode }) {
           );
         })}
       </svg>
-      {activePoint ? <ChartTooltip point={activePoint} mode={mode} cumulative /> : null}
+      {activePoint ? <ChartTooltip point={activePoint} mode={mode} cumulative selectedKeys={selectedKeys} /> : null}
     </div>
   );
 }
 
-function StackedColumnChart({ trend, mode }) {
+function StackedColumnChart({ trend, mode, selectedKeys, onToggleSeries }) {
   const [activeIndex, setActiveIndex] = useState(null);
 
   useEffect(() => {
@@ -178,9 +203,13 @@ function StackedColumnChart({ trend, mode }) {
   const width = 760;
   const height = 280;
   const padding = { top: 16, right: 18, bottom: 38, left: 40 };
+  const activeSeries = SERIES.filter((series) => selectedKeys.includes(series.key));
   const innerWidth = width - padding.left - padding.right;
   const innerHeight = height - padding.top - padding.bottom;
-  const maxTotal = Math.max(1, ...trend.map((point) => Number(point.total ?? 0)));
+  const maxTotal = Math.max(
+    1,
+    ...trend.map((point) => activeSeries.reduce((sum, series) => sum + Number(point[series.key] ?? 0), 0))
+  );
   const ticks = getYAxisTicks(maxTotal, 4);
   const labelIndexes = getLabelIndexes(trend.length, 6);
   const barSlot = innerWidth / Math.max(trend.length, 1);
@@ -202,7 +231,7 @@ function StackedColumnChart({ trend, mode }) {
 
   return (
     <div className="relative">
-      <Legend />
+      <Legend selectedKeys={selectedKeys} onToggleSeries={onToggleSeries} />
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="mt-5 w-full overflow-visible"
@@ -226,7 +255,7 @@ function StackedColumnChart({ trend, mode }) {
           let offset = 0;
           return (
             <g key={point.label ?? point.date}>
-              {SERIES.map((series) => {
+              {activeSeries.map((series) => {
                 const value = Number(point[series.key] ?? 0);
                 if (!value) {
                   return null;
@@ -249,7 +278,7 @@ function StackedColumnChart({ trend, mode }) {
           );
         })}
       </svg>
-      {activePoint ? <ChartTooltip point={activePoint} mode={mode} /> : null}
+      {activePoint ? <ChartTooltip point={activePoint} mode={mode} selectedKeys={selectedKeys} /> : null}
     </div>
   );
 }
@@ -348,14 +377,20 @@ function ChartEmptyState({ label, compact = false }) {
   );
 }
 
-function Legend() {
+function Legend({ selectedKeys, onToggleSeries }) {
   return (
     <div className="flex flex-wrap gap-3">
       {SERIES.map((series) => (
-        <div key={series.key} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-steel">
+        <button
+          key={series.key}
+          type="button"
+          onClick={() => onToggleSeries(series.key)}
+          className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition ${selectedKeys.includes(series.key) ? 'border-slate-300 bg-white text-steel' : 'border-slate-200 bg-slate-100/70 text-slate-400'}`}
+          aria-pressed={selectedKeys.includes(series.key)}
+        >
           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: series.color }} />
           {series.label}
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -401,7 +436,10 @@ function shortAxisDate(value) {
   });
 }
 
-function ChartTooltip({ point, mode, cumulative = false }) {
+function ChartTooltip({ point, mode, cumulative = false, selectedKeys }) {
+  const activeSeries = SERIES.filter((series) => selectedKeys.includes(series.key));
+  const selectedTotal = activeSeries.reduce((sum, series) => sum + Number(point[series.key] ?? 0), 0);
+
   return (
     <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-steel">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -411,7 +449,7 @@ function ChartTooltip({ point, mode, cumulative = false }) {
         </p>
       </div>
       <div className="mt-3 grid gap-2 md:grid-cols-2">
-        {SERIES.map((series) => (
+        {activeSeries.map((series) => (
           <div key={series.key} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: series.color }} />
@@ -421,7 +459,7 @@ function ChartTooltip({ point, mode, cumulative = false }) {
           </div>
         ))}
       </div>
-      {!cumulative ? <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-steel">Bucket total: {point.total ?? 0}</p> : null}
+      {!cumulative ? <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-steel">Bucket total: {selectedTotal}</p> : null}
     </div>
   );
 }
