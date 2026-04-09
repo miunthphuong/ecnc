@@ -17,6 +17,7 @@ import com.ecnc.website.repository.BlogPostRepository;
 import com.ecnc.website.repository.CategoryRepository;
 import com.ecnc.website.repository.ClientRepository;
 import com.ecnc.website.repository.ContactRepository;
+import com.ecnc.website.repository.ContactSubmissionRepository;
 import com.ecnc.website.repository.ContactTypeRepository;
 import com.ecnc.website.repository.PageRepository;
 import com.ecnc.website.repository.PortfolioRepository;
@@ -71,6 +72,7 @@ public class DataSeeder {
             seedQa();
             seedContact();
             seedContactTypes();
+            seedContactSubmissions();
             seedDashboardTrendTestData();
         };
     }
@@ -511,6 +513,81 @@ public class DataSeeder {
         contacts.stream()
             .filter(contact -> !emails.contains(contact.getEmail()))
             .forEach(contactRepository::save);
+    }
+
+    private void seedContactSubmissions() {
+        Long existing = jdbcTemplate.queryForObject(
+            "select count(*) from contact_submissions where email like 'seed.%@e-cnc.seed'", Long.class);
+        if (existing != null && existing > 0) {
+            return;
+        }
+
+        record Sub(String name, String email, String company, String phone, String subject, String message, String inquiryType) {}
+
+        List<Sub> samples = List.of(
+            new Sub("Nguyen Van An", "seed.van-an@e-cnc.seed", "MFG Vietnam Co.", "+84 91 234 5678",
+                "Requesting quote for custom CNC aluminium parts",
+                "We need a batch of 50 aluminium housing parts machined to ±0.02 mm. Please advise on lead time and pricing.",
+                "SERVICE_REQUEST"),
+            new Sub("Tran Thi Bich", "seed.bich-tran@e-cnc.seed", "Precision Hub", "+84 90 876 5432",
+                "Production order for stainless steel brackets",
+                "Following our prototype approval, we would like to place a recurring production order of 200 brackets per month.",
+                "SERVICE_REQUEST"),
+            new Sub("Le Minh Duc", "seed.duc-le@e-cnc.seed", "AutoParts IO", "+84 93 111 2233",
+                "Urgent: 5-axis milling for transmission housing",
+                "We have an urgent requirement for 10 transmission housings. Tight tolerances on bore diameters. Can you accommodate?",
+                "SERVICE_REQUEST"),
+            new Sub("Pham Quoc Hung", "seed.hung-pq@e-cnc.seed", "Viet Industrial", "+84 98 555 7890",
+                "What materials can you machine?",
+                "We are evaluating CNC suppliers for our titanium and Inconel components. Would like to understand your material capabilities.",
+                "SERVICE_DISCOVERY"),
+            new Sub("Do Thanh Liem", "seed.liem-do@e-cnc.seed", "TechParts VN", "+84 97 333 4411",
+                "Tolerance capabilities and inspection process",
+                "Could you walk us through your tolerance capabilities and how you handle FAI for complex multi-face components?",
+                "SERVICE_DISCOVERY"),
+            new Sub("Vu Thi Mai", "seed.mai-vu@e-cnc.seed", "NextStep MFG", "+84 96 222 8800",
+                "Information about your company background",
+                "We are performing a supplier evaluation. Could you share information about your company history, certifications, and team size?",
+                "COMPANY_INFO"),
+            new Sub("Hoang Van Nam", "seed.nam-hv@e-cnc.seed", "Solar System VN", "+84 94 777 3322",
+                "Case studies and past project references",
+                "Before engaging, we would like to review past projects similar to our requirements. Do you have case studies or references available?",
+                "COMPANY_INFO"),
+            new Sub("Nguyen Thi Oanh", "seed.oanh-nt@e-cnc.seed", "Global Parts Inc.", "+84 91 888 4455",
+                "Potential partnership for outsourced CNC capacity",
+                "Our factory is at capacity and we are looking for a reliable CNC partner to handle overflow production. Would you be open to discussing a partnership arrangement?",
+                "PARTNERSHIP"),
+            new Sub("Bui Xuan Phuc", "seed.phuc-bx@e-cnc.seed", "Tech Alliance VN", "+84 90 123 9988",
+                "Reseller and referral partnership opportunity",
+                "We connect OEM clients with manufacturing partners across Southeast Asia. We would like to explore a referral partnership with E-CNC.",
+                "PARTNERSHIP"),
+            new Sub("Ly Kim Quynh", "seed.quynh-lk@e-cnc.seed", "Startup Robotics", "+84 98 444 6677",
+                "General question about order process",
+                "Hi, I just found your website. How does the quoting and ordering process work for a first-time customer?",
+                "OTHER"),
+            new Sub("Dinh Van Son", "seed.son-dv@e-cnc.seed", null, "+84 93 666 5544",
+                "Feedback on machining quote turnaround",
+                "I received a quote last week and wanted to provide feedback on the response time and detail level — both were excellent.",
+                "OTHER")
+        );
+
+        Instant now = Instant.now();
+        for (int i = 0; i < samples.size(); i++) {
+            Sub s = samples.get(i);
+            jdbcTemplate.update(
+                """
+                    insert into contact_submissions
+                    (name, email, company, phone, subject, message, inquiry_type, read, created_at, updated_at, deleted)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                s.name(), s.email(), s.company(), s.phone(),
+                s.subject(), s.message(), s.inquiryType(),
+                Boolean.FALSE,
+                now.minusSeconds((long) (samples.size() - i) * 3600),
+                now.minusSeconds((long) (samples.size() - i) * 3600),
+                Boolean.FALSE
+            );
+        }
     }
 
     private void seedContactTypes() {
