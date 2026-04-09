@@ -22,6 +22,7 @@ public interface ServiceMapper {
             .imageUrl(entity.getImageUrl())
             .showInNavigation(entity.isShowInNavigation())
             .navigationOrder(entity.getNavigationOrder())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

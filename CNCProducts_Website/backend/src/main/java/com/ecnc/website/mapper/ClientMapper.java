@@ -18,6 +18,7 @@ public interface ClientMapper {
             .logoUrl(entity.getLogoUrl())
             .websiteUrl(entity.getWebsiteUrl())
             .summary(entity.getSummary())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

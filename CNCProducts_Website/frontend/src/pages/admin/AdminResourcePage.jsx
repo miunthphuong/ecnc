@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Eye, Pencil, Trash2, Upload } from 'lucide-react';
+import { Eye, Pencil, Power, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 import { adminNavigation, adminSchemas, getInitialForm } from '../../utils/adminSchemas';
@@ -205,6 +205,18 @@ export default function AdminResourcePage() {
     }
   }
 
+  async function handleToggleActive(id) {
+    try {
+      await adminService.toggleResourceActive(schema.endpoint, id);
+      await refresh();
+      if (viewingItem?.id === id) {
+        setViewingItem((current) => current ? { ...current, active: !current.active } : current);
+      }
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to update active status');
+    }
+  }
+
   async function handleUpload(fieldName, file) {
     if (!file) {
       return;
@@ -232,6 +244,8 @@ export default function AdminResourcePage() {
   const isBlogPostList = schema.endpoint === 'blog-posts';
   const isQaList = schema.endpoint === 'qa';
   const isRowListView = isBlogPostList || isQaList;
+  const canDelete = role === 'ADMIN';
+  const canToggleActive = !schema.noActiveToggle;
 
   return (
     <div className="space-y-8">
@@ -326,10 +340,17 @@ export default function AdminResourcePage() {
                   <p className="px-5 py-6 text-sm text-steel">No items found.</p>
                 ) : (
                   pagedItems.map((item) => (
-                    <article key={item.id} className={`border-b border-slate-100 px-5 py-4 last:border-b-0 ${selectedId === item.id ? 'bg-slate-50' : 'bg-white'}`}>
+                    <article key={item.id} className={`border-b px-5 py-4 last:border-b-0 ${item.active === false ? 'border-amber-200 bg-amber-50/70' : 'border-slate-100'} ${selectedId === item.id ? 'bg-slate-50' : item.active === false ? 'bg-amber-50/70' : 'bg-white'}`}>
                       <div className="grid gap-3 md:grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] md:items-center">
                         <div>
-                          <p className="font-display text-2xl font-semibold text-ink">{isBlogPostList ? (item.title || `Record #${item.id}`) : (item.question || `Record #${item.id}`)}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className={`font-display text-2xl font-semibold ${item.active === false ? 'text-slate-500' : 'text-ink'}`}>{isBlogPostList ? (item.title || `Record #${item.id}`) : (item.question || `Record #${item.id}`)}</p>
+                            {item.active === false ? (
+                              <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
+                                Inactive
+                              </span>
+                            ) : null}
+                          </div>
                           {isBlogPostList ? (
                             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-steel">/{item.slug || 'no-slug'}</p>
                           ) : null}
@@ -347,9 +368,16 @@ export default function AdminResourcePage() {
                           <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
                             <Pencil size={14} /> Edit
                           </button>
-                          <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
-                            <Trash2 size={14} /> Delete
-                          </button>
+                          {canToggleActive ? (
+                            <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
+                              <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
+                            </button>
+                          ) : null}
+                          {canDelete ? (
+                            <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                              <Trash2 size={14} /> Delete
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     </article>
@@ -359,9 +387,16 @@ export default function AdminResourcePage() {
             ) : (
               <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {pagedItems.map((item) => (
-                  <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : 'border-slate-200 bg-white'}`}>
+                  <article key={item.id} className={`rounded-[1.75rem] border p-5 transition ${selectedId === item.id ? 'border-ink bg-slate-50' : item.active === false ? 'border-amber-200 bg-amber-50/70' : 'border-slate-200 bg-white'} ${item.active === false ? 'opacity-80' : ''}`}>
                     <div>
-                      <p className="font-display text-2xl font-semibold text-ink">{item[listTitleField] || `Record #${item.id}`}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className={`font-display text-2xl font-semibold ${item.active === false ? 'text-slate-500' : 'text-ink'}`}>{item[listTitleField] || `Record #${item.id}`}</p>
+                        {item.active === false ? (
+                          <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
+                            Inactive
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="mt-2 text-sm leading-7 text-steel">{item[listSubtitleField] || 'No summary available.'}</p>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -371,9 +406,16 @@ export default function AdminResourcePage() {
                       <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
                         <Pencil size={14} /> Edit
                       </button>
-                      <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
-                        <Trash2 size={14} /> Delete
-                      </button>
+                      {canToggleActive ? (
+                        <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
+                          <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
+                        </button>
+                      ) : null}
+                      {canDelete ? (
+                        <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                          <Trash2 size={14} /> Delete
+                        </button>
+                      ) : null}
                     </div>
                   </article>
                 ))}

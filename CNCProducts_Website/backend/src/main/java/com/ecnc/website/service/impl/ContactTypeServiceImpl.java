@@ -55,9 +55,9 @@ public class ContactTypeServiceImpl implements ContactTypeService {
             .name(request.getName().trim())
             .code(code)
             .description(trimToNull(request.getDescription()))
-            .active(request.isActive())
             .displayOrder(request.getDisplayOrder() != null ? request.getDisplayOrder() : 0)
             .build();
+        type.setActive(request.isActive());
         ContactType saved = repository.save(type);
         log.info("Created contact type: {}", saved.getCode());
         return toResponse(saved);

@@ -20,6 +20,7 @@ public class BlogPostResponse {
     private final Long categoryId;
     private final String categoryName;
     private final String categorySlug;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

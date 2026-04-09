@@ -24,6 +24,7 @@ public interface BlogPostMapper {
             .categoryId(entity.getCategory() != null ? entity.getCategory().getId() : null)
             .categoryName(entity.getCategory() != null ? entity.getCategory().getName() : null)
             .categorySlug(entity.getCategory() != null ? entity.getCategory().getSlug() : null)
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

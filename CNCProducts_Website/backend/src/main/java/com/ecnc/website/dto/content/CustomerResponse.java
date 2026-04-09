@@ -13,6 +13,7 @@ public class CustomerResponse {
     private final String email;
     private final String company;
     private final String phone;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

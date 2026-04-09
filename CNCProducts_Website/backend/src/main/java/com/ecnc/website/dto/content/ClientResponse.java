@@ -14,6 +14,7 @@ public class ClientResponse {
     private final String logoUrl;
     private final String websiteUrl;
     private final String summary;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

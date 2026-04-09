@@ -41,6 +41,9 @@ public abstract class BaseEntity {
     @Column(length = 100)
     private String updatedBy;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean active = true;
+
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean deleted = false;
 

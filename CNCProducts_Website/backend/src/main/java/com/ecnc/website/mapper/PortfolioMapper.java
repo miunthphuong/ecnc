@@ -24,6 +24,7 @@ public interface PortfolioMapper {
             .metaTitle(entity.getMetaTitle())
             .metaDescription(entity.getMetaDescription())
             .images(entity.getImages().stream().map(this::toResponse).toList())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

@@ -16,6 +16,7 @@ public interface QAMapper {
             .question(entity.getQuestion())
             .answer(entity.getAnswer())
             .displayOrder(entity.getDisplayOrder())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

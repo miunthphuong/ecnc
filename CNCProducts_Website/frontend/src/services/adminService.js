@@ -9,6 +9,7 @@ export const adminService = {
   createResource: async (endpoint, payload) => unwrap(await api.post(`/api/admin/${endpoint}`, payload)),
   updateResource: async (endpoint, id, payload) => unwrap(await api.put(`/api/admin/${endpoint}/${id}`, payload)),
   deleteResource: async (endpoint, id) => unwrap(await api.delete(`/api/admin/${endpoint}/${id}`)),
+    toggleResourceActive: async (endpoint, id) => unwrap(await api.patch(`/api/admin/${endpoint}/${id}/active`)),
   listContactSubmissions: async (params = { page: 0, size: 20 }) => unwrap(await api.get('/api/admin/contact-submissions', { params })),
   markContactSubmissionRead: async (id) => unwrap(await api.put(`/api/admin/contact-submissions/${id}/read`)),
   deleteContactSubmission: async (id) => unwrap(await api.delete(`/api/admin/contact-submissions/${id}`)),

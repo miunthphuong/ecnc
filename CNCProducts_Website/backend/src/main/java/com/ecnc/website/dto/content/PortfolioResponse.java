@@ -19,6 +19,7 @@ public class PortfolioResponse {
     private final String metaTitle;
     private final String metaDescription;
     private final List<PortfolioImageResponse> images;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

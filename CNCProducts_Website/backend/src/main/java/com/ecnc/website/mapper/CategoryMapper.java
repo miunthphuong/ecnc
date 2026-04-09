@@ -15,6 +15,7 @@ public interface CategoryMapper {
             .id(entity.getId())
             .name(entity.getName())
             .slug(entity.getSlug())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

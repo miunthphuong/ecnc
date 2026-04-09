@@ -17,6 +17,7 @@ public interface CustomerMapper {
             .email(entity.getEmail())
             .company(entity.getCompany())
             .phone(entity.getPhone())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

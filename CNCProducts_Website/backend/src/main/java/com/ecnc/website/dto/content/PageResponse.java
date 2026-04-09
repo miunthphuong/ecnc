@@ -19,6 +19,7 @@ public class PageResponse {
     private final NavigationSection navigationSection;
     private final boolean showInNavigation;
     private final Integer navigationOrder;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }

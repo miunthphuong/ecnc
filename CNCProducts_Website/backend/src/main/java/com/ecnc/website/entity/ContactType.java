@@ -33,10 +33,6 @@ public class ContactType extends BaseEntity {
     private String description;
 
     @Default
-    @Column(nullable = false, columnDefinition = "boolean default true")
-    private boolean active = true;
-
-    @Default
     @Column(nullable = false, columnDefinition = "integer default 0")
     private Integer displayOrder = 0;
 }

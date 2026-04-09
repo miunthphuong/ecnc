@@ -22,6 +22,7 @@ public interface PageMapper {
             .navigationSection(entity.getNavigationSection())
             .showInNavigation(entity.isShowInNavigation())
             .navigationOrder(entity.getNavigationOrder())
+            .active(entity.isActive())
             .createdAt(entity.getCreatedAt())
             .updatedAt(entity.getUpdatedAt())
             .build();

@@ -237,6 +237,7 @@ export const adminSchemas = {
     title: 'Contacts',
     endpoint: 'contacts',
     adminOnly: true,
+    noActiveToggle: true,
     fields: [
       { name: 'email', label: 'Email', type: 'text' },
       { name: 'phone', label: 'Phone', type: 'text' },
@@ -249,6 +250,7 @@ export const adminSchemas = {
     title: 'Users',
     endpoint: 'users',
     adminOnly: true,
+    noActiveToggle: true,
     searchFields: ['username', 'role'],
     listFilter: {
       field: 'role',

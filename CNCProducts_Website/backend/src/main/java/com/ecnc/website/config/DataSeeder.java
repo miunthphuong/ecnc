@@ -17,7 +17,6 @@ import com.ecnc.website.repository.BlogPostRepository;
 import com.ecnc.website.repository.CategoryRepository;
 import com.ecnc.website.repository.ClientRepository;
 import com.ecnc.website.repository.ContactRepository;
-import com.ecnc.website.repository.ContactSubmissionRepository;
 import com.ecnc.website.repository.ContactTypeRepository;
 import com.ecnc.website.repository.PageRepository;
 import com.ecnc.website.repository.PortfolioRepository;
@@ -592,11 +591,11 @@ public class DataSeeder {
 
     private void seedContactTypes() {
         List<ContactType> defaults = List.of(
-            ContactType.builder().name("Request CNC machining services").code("SERVICE_REQUEST").description("Customer requests CNC service execution").active(true).displayOrder(1).build(),
-            ContactType.builder().name("Explore service capabilities").code("SERVICE_DISCOVERY").description("Customer asks about capabilities or process").active(true).displayOrder(2).build(),
-            ContactType.builder().name("Learn about your company").code("COMPANY_INFO").description("Customer asks for company information").active(true).displayOrder(3).build(),
-            ContactType.builder().name("Partnership opportunity").code("PARTNERSHIP").description("Customer proposes partnership or collaboration").active(true).displayOrder(4).build(),
-            ContactType.builder().name("Other inquiry").code("OTHER").description("Other uncategorized contact purpose").active(true).displayOrder(5).build()
+            ContactType.builder().name("Request CNC machining services").code("SERVICE_REQUEST").description("Customer requests CNC service execution").displayOrder(1).build(),
+            ContactType.builder().name("Explore service capabilities").code("SERVICE_DISCOVERY").description("Customer asks about capabilities or process").displayOrder(2).build(),
+            ContactType.builder().name("Learn about your company").code("COMPANY_INFO").description("Customer asks for company information").displayOrder(3).build(),
+            ContactType.builder().name("Partnership opportunity").code("PARTNERSHIP").description("Customer proposes partnership or collaboration").displayOrder(4).build(),
+            ContactType.builder().name("Other inquiry").code("OTHER").description("Other uncategorized contact purpose").displayOrder(5).build()
         );
 
         for (ContactType candidate : defaults) {

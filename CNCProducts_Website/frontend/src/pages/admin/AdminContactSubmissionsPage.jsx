@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 
 function formatDate(value) {
@@ -25,6 +26,7 @@ function formatInquiryType(value) {
 }
 
 export default function AdminContactSubmissionsPage() {
+  const { role } = useAuth();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -282,12 +284,14 @@ export default function AdminContactSubmissionsPage() {
                 >
                   Reply
                 </a>
-                <button
-                  onClick={() => handleDelete(item.id)}
-                  className="rounded-full border border-red-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600"
-                >
-                  Delete
-                </button>
+                {role === 'ADMIN' ? (
+                  <button
+                    onClick={() => handleDelete(item.id)}
+                    className="rounded-full border border-red-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600"
+                  >
+                    Delete
+                  </button>
+                ) : null}
               </div>
             </article>
           ))}

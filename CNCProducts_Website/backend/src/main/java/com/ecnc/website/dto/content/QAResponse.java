@@ -12,6 +12,7 @@ public class QAResponse {
     private final String question;
     private final String answer;
     private final Integer displayOrder;
+    private final boolean active;
     private final Instant createdAt;
     private final Instant updatedAt;
 }
