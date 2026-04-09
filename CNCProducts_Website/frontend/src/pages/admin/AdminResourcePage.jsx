@@ -56,7 +56,7 @@ export default function AdminResourcePage() {
   const [listFilter, setListFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     if (!schema) {
@@ -286,6 +286,27 @@ export default function AdminResourcePage() {
               <option value="7d">Updated Last 7 Days</option>
               <option value="30d">Updated Last 30 Days</option>
             </select>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+              {filteredItems.length} record(s) &mdash; page {currentPage} / {totalPages}
+            </p>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Per page</label>
+              <select
+                value={pageSize}
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-ink"
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={30}>30</option>
+              </select>
+            </div>
           </div>
         </div>
 

@@ -36,6 +36,7 @@ export default function AdminContactSubmissionsPage() {
   const [inquiryTypeFilter, setInquiryTypeFilter] = useState('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [pageSize, setPageSize] = useState(20);
 
   function buildFilterParams(page, overrides = {}) {
     const nextQuery = overrides.query ?? query;
@@ -43,7 +44,8 @@ export default function AdminContactSubmissionsPage() {
     const nextInquiryTypeFilter = overrides.inquiryTypeFilter ?? inquiryTypeFilter;
     const nextFromDate = overrides.fromDate ?? fromDate;
     const nextToDate = overrides.toDate ?? toDate;
-    const params = { page, size: 20 };
+    const nextPageSize = overrides.pageSize ?? pageSize;
+    const params = { page, size: nextPageSize };
     if (nextQuery.trim()) {
       params.q = nextQuery.trim();
     }
@@ -198,14 +200,33 @@ export default function AdminContactSubmissionsPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-steel">Matching messages: {totalElements}</p>
-        <button
-          onClick={() => loadSubmissions(currentPage)}
-          className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel"
-        >
-          Refresh
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Per page</label>
+            <select
+              value={pageSize}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                setPageSize(next);
+                loadSubmissions(0, { pageSize: next });
+              }}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-ink"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={30}>30</option>
+            </select>
+          </div>
+          <button
+            onClick={() => loadSubmissions(currentPage)}
+            className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
