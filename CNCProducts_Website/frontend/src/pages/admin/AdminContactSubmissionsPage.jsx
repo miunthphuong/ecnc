@@ -125,9 +125,9 @@ export default function AdminContactSubmissionsPage() {
       <p className="mt-2 text-sm text-steel">Messages submitted from the public contact form.</p>
 
       <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4">
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">Search</label>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-12">
+          <div className="xl:col-span-3">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Search</label>
             <input
               type="text"
               value={query}
@@ -136,8 +136,8 @@ export default function AdminContactSubmissionsPage() {
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">Status</label>
+          <div className="xl:col-span-2">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Status</label>
             <select
               value={readFilter}
               onChange={(event) => setReadFilter(event.target.value)}
@@ -148,8 +148,8 @@ export default function AdminContactSubmissionsPage() {
               <option value="read">Read</option>
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">Contact type</label>
+          <div className="xl:col-span-3">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Contact type</label>
             <select
               value={inquiryTypeFilter}
               onChange={(event) => {
@@ -167,8 +167,8 @@ export default function AdminContactSubmissionsPage() {
               <option value="OTHER">Other inquiry</option>
             </select>
           </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">From</label>
+          <div className="xl:col-span-2">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">From</label>
             <input
               type="date"
               value={fromDate}
@@ -176,8 +176,8 @@ export default function AdminContactSubmissionsPage() {
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-[0.14em] text-steel">To</label>
+          <div className="xl:col-span-2">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">To</label>
             <input
               type="date"
               value={toDate}
