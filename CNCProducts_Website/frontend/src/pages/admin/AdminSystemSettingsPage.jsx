@@ -157,10 +157,10 @@ export default function AdminSystemSettingsPage() {
     try {
       await adminService.sendSystemTestEmail({ to: testEmailTo });
       setMessage('Test email sent successfully.');
-      await loadEmailLogs(0);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Unable to send test email');
     } finally {
+      await loadEmailLogs(0);
       setTestingEmail(false);
     }
   }
@@ -172,10 +172,10 @@ export default function AdminSystemSettingsPage() {
   return (
     <div>
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Admin Settings</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold text-ink">System settings</h1>
+      <h1 className="mt-3 font-display text-4xl font-semibold text-ink">SYSTEM SETTINGS</h1>
       <p className="mt-2 text-sm text-steel">Configure global site information and email delivery for notifications.</p>
 
-      <form onSubmit={handleSave} className="mt-8 grid gap-8 xl:grid-cols-[0.95fr_1.05fr]">
+      <form onSubmit={handleSave} className="mt-8 grid gap-8">
         <section className="rounded-[2rem] border border-slate-200 bg-slate-50 p-6">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">General</p>
           <div className="mt-6 grid gap-5">
@@ -337,7 +337,7 @@ export default function AdminSystemSettingsPage() {
           </div>
         </section>
 
-        <div className="xl:col-span-2">
+        <div>
           {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
           {message && <p className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{message}</p>}
 

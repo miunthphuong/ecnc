@@ -121,7 +121,7 @@ export default function AdminContactSubmissionsPage() {
   return (
     <div>
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Admin Inbox</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Contact submissions</h1>
+      <h1 className="mt-3 font-display text-4xl font-semibold text-ink">CONTACT SUBMISSIONS</h1>
       <p className="mt-2 text-sm text-steel">Messages submitted from the public contact form.</p>
 
       <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4">

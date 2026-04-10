@@ -37,7 +37,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-ink px-6 py-12">
       <form onSubmit={handleSubmit} className="w-full max-w-md rounded-[2rem] bg-white p-8 shadow-card">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Admin Access</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold text-ink">Sign in to manage E-CNC</h1>
+        <h1 className="mt-4 font-display text-4xl font-semibold text-ink">SIGN IN TO MANAGE E-CNC</h1>
         <div className="mt-8 space-y-5">
           <div>
             <label className="admin-label">Username</label>

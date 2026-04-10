@@ -41,6 +41,18 @@ const SECTIONED_RESOURCE_LAYOUTS = {
   ],
 };
 
+const ADD_LABEL_BY_RESOURCE = {
+  services: 'Add service',
+  categories: 'Add category',
+  'portfolio-items': 'Add portfolio item',
+  clients: 'Add client',
+  pages: 'Add page',
+  'contact-types': 'Add contact type',
+  contacts: 'Add contact',
+  users: 'Add user',
+  customers: 'Add customer',
+};
+
 export default function AdminResourceCreatePage() {
   const { resource } = useParams();
   const navigate = useNavigate();
@@ -54,6 +66,7 @@ export default function AdminResourceCreatePage() {
   const [selectOptions, setSelectOptions] = useState({ categories: [] });
   const isCustomerResource = schema?.endpoint === 'customers';
   const sectionLayout = schema ? SECTIONED_RESOURCE_LAYOUTS[schema.endpoint] || null : null;
+  const createTitle = schema ? (ADD_LABEL_BY_RESOURCE[resource] || `Add ${String(schema.title || 'item').toLowerCase()}`) : 'Add item';
 
   useEffect(() => {
     if (!schema) {
@@ -225,8 +238,8 @@ export default function AdminResourceCreatePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{schema.title}</p>
-          <h1 className="mt-2 font-display text-4xl font-semibold text-ink">{isCustomerResource ? 'Add new customer' : 'Add new item'}</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{String(schema.title || '').toUpperCase()}</p>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-ink">{String(createTitle || '').toUpperCase()}</h1>
         </div>
         <Link
           to={`/admin/${resource}`}

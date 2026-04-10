@@ -20,11 +20,14 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class SystemSettingsServiceImpl implements SystemSettingsService {
+
+    private static final int SMTP_TIMEOUT_MS = 10000;
 
     private final SystemSettingRepository repository;
     private final EmailDispatchLogRepository emailDispatchLogRepository;
@@ -63,6 +66,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
     }
 
     @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void sendTestEmail(TestEmailRequest request) {
         EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
         validateSnapshotForSending(snapshot);
@@ -158,6 +162,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         props.put("mail.smtp.auth", String.valueOf(snapshot.smtpAuthEnabled()));
         props.put("mail.smtp.starttls.enable", String.valueOf(snapshot.smtpStartTlsEnabled()));
         props.put("mail.smtp.ssl.enable", String.valueOf(snapshot.smtpSslEnabled()));
+        props.put("mail.smtp.connectiontimeout", String.valueOf(SMTP_TIMEOUT_MS));
+        props.put("mail.smtp.timeout", String.valueOf(SMTP_TIMEOUT_MS));
+        props.put("mail.smtp.writetimeout", String.valueOf(SMTP_TIMEOUT_MS));
         props.put("mail.debug", "false");
 
         try {
@@ -177,8 +184,9 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             sender.send(message);
             recordEmailLog(type, "SUCCESS", to, subject, null);
         } catch (Exception exception) {
-            recordEmailLog(type, "FAILED", to, subject, exception.getMessage());
-            throw new BadRequestException("Unable to send email with the current SMTP configuration");
+            String detail = extractErrorMessage(exception);
+            recordEmailLog(type, "FAILED", to, subject, detail);
+            throw new BadRequestException("Unable to send email with the current SMTP configuration: " + detail);
         }
     }
 
@@ -277,5 +285,18 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private String extractErrorMessage(Exception exception) {
+        String message = exception.getMessage();
+        Throwable cause = exception.getCause();
+        if (isBlank(message) && cause != null) {
+            message = cause.getMessage();
+        }
+        if (isBlank(message)) {
+            return "Unknown SMTP error";
+        }
+        String compact = message.replaceAll("\\s+", " ").trim();
+        return compact.length() > 260 ? compact.substring(0, 260) + "..." : compact;
     }
 }

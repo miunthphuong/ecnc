@@ -92,7 +92,7 @@ export default function AdminDashboardPage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(166,109,47,0.16),transparent_40%)]" />
         <div className="relative">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Admin Dashboard</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Content overview</h1>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">CONTENT OVERVIEW</h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-steel">
             Monitor content growth and inbound activity with range-based metrics and trend charts.
           </p>

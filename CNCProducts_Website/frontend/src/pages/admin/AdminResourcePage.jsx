@@ -52,6 +52,20 @@ const SECTIONED_RESOURCE_LAYOUTS = {
 
 const SECTIONED_VIEW_ENDPOINTS = new Set(['services', 'categories', 'portfolio-items', 'clients', 'pages', 'contact-types', 'contacts', 'users', 'blog-posts', 'qa']);
 
+const ADD_LABEL_BY_RESOURCE = {
+  services: 'Add service',
+  categories: 'Add category',
+  'portfolio-items': 'Add portfolio item',
+  clients: 'Add client',
+  pages: 'Add page',
+  'contact-types': 'Add contact type',
+  contacts: 'Add contact',
+  users: 'Add user',
+  'blog-posts': 'Add blog post',
+  qa: 'Add Q&A item',
+  customers: 'Add customer',
+};
+
 function normalizeListResponse(schema, response) {
   return schema.paginated ? (response.content || []) : response;
 }
@@ -346,6 +360,7 @@ export default function AdminResourcePage() {
   const isRowListView = isBlogPostList || isQaList;
   const canDelete = role === 'ADMIN';
   const canToggleActive = !schema.noActiveToggle;
+  const addButtonLabel = ADD_LABEL_BY_RESOURCE[resource] || `Add ${String(schema.title || 'item').toLowerCase()}`;
   const fieldByName = Object.fromEntries(schema.fields.map((field) => [field.name, field]));
   const declaredSectionFieldNames = new Set((sectionLayout || []).flatMap((section) => section.fields));
   const additionalFields = schema.fields.filter((field) => !declaredSectionFieldNames.has(field.name));
@@ -363,13 +378,13 @@ export default function AdminResourcePage() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Content Manager</p>
-            <h1 className="mt-3 font-display text-4xl font-semibold text-ink">{schema.title}</h1>
+            <h1 className="mt-3 font-display text-4xl font-semibold text-ink">{String(schema.title || '').toUpperCase()}</h1>
           </div>
           <button
             onClick={() => navigate(`/admin/${resource}/new`)}
             className="rounded-full bg-ink px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white"
           >
-            Add new item
+            {addButtonLabel}
           </button>
         </div>
 
