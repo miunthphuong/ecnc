@@ -51,7 +51,7 @@ export default function ServicesPage() {
             {services.slice(0, 4).map((service) => (
               <Link key={service.id} to={`/services/${service.slug}`} className="stagger-item lift-card rounded-[1.6rem] grid-card p-5">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember">{service.slug.replaceAll('-', ' ')}</p>
-                <h2 className="mt-2 font-display text-3xl font-semibold uppercase leading-none text-ink">{service.title}</h2>
+                <h2 className="mt-2 font-display text-3xl font-semibold leading-none text-ink">{service.title}</h2>
                 <p className="mt-3 text-base leading-7 text-steel">{service.shortDescription}</p>
               </Link>
             ))}
@@ -69,7 +69,7 @@ export default function ServicesPage() {
           >
             <img src={service.imageUrl} alt={service.title} className="h-56 w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
             <div className="p-7">
-              <h3 className={`font-display text-3xl font-semibold uppercase leading-none ${index % 3 === 1 ? 'text-white' : 'text-ink'}`}>{service.title}</h3>
+              <h3 className={`font-display text-3xl font-semibold leading-none ${index % 3 === 1 ? 'text-white' : 'text-ink'}`}>{service.title}</h3>
               <p className={`mt-4 text-base leading-7 ${index % 3 === 1 ? 'text-slate-300' : 'text-steel'}`}>{service.shortDescription}</p>
             </div>
           </Link>

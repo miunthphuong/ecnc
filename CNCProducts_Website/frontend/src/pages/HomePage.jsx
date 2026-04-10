@@ -6,6 +6,9 @@ import SectionHeading from '../components/SectionHeading';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { contentService } from '../services/contentService';
 
+const HOME_SECTION_HEADING_CLASS = 'text-[clamp(1.56rem,3.05vw,2.85rem)] leading-[1.02]';
+const HOME_SECTION_CONTAINER_CLASS = 'max-w-none';
+
 export default function HomePage() {
   const [state, setState] = useState({
     loading: true,
@@ -107,7 +110,7 @@ export default function HomePage() {
                   className={`lift-card rounded-[1.75rem] border p-5 ${index === 1 ? 'section-panel-dark text-white' : 'grid-card'}`}
                 >
                   <p className={`text-xs font-bold uppercase tracking-[0.2em] ${index === 1 ? 'text-sand' : 'text-ember'}`}>What We Do</p>
-                  <h2 className={`mt-3 font-display text-3xl font-semibold uppercase ${index === 1 ? 'text-white' : 'text-ink'}`}>{service.title}</h2>
+                  <h2 className={`mt-3 font-display text-3xl font-semibold ${index === 1 ? 'text-white' : 'text-ink'}`}>{service.title}</h2>
                   <p className={`mt-3 text-base leading-7 ${index === 1 ? 'text-slate-300' : 'text-steel'}`}>{service.shortDescription}</p>
                 </Link>
               ))}
@@ -121,6 +124,8 @@ export default function HomePage() {
           eyebrow="What We Do"
           title="Capabilities That Move From Product Review To Stable Production"
           description="Selected service tracks only. Open the full service catalog when you need the complete capability matrix."
+          titleClassName={HOME_SECTION_HEADING_CLASS}
+          containerClassName={HOME_SECTION_CONTAINER_CLASS}
         />
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -129,7 +134,7 @@ export default function HomePage() {
               {service.imageUrl && <img src={service.imageUrl} alt={service.title} className="h-60 w-full object-cover" />}
               <div className="p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Service</p>
-                <h3 className="mt-3 font-display text-3xl font-semibold uppercase text-ink">{service.title}</h3>
+                <h3 className="mt-3 font-display text-3xl font-semibold text-ink">{service.title}</h3>
                 <p className="mt-4 text-base leading-7 text-steel">{service.shortDescription}</p>
                 <span className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
                   Learn More <ArrowRight size={16} />
@@ -152,6 +157,8 @@ export default function HomePage() {
             eyebrow="Portfolio"
             title="A World Of Optimized Products"
             description="Selected programs showing how engineering constraints are translated into dependable machining and finished-part quality."
+            titleClassName={HOME_SECTION_HEADING_CLASS}
+            containerClassName={HOME_SECTION_CONTAINER_CLASS}
           />
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -160,7 +167,7 @@ export default function HomePage() {
                 <img src={featuredPortfolio.coverImageUrl} alt={featuredPortfolio.title} className="h-[25rem] w-full object-cover" />
                 <div className="p-7 lg:p-8">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Featured Program</p>
-                  <h3 className="mt-3 font-display text-4xl font-semibold uppercase text-ink">{featuredPortfolio.title}</h3>
+                  <h3 className="mt-3 font-display text-4xl font-semibold text-ink">{featuredPortfolio.title}</h3>
                   <p className="mt-4 text-base leading-7 text-steel">{featuredPortfolio.solutionSummary}</p>
                 </div>
               </Link>
@@ -172,7 +179,7 @@ export default function HomePage() {
                   <img src={item.coverImageUrl} alt={item.title} className="h-28 w-28 rounded-[1.1rem] object-cover sm:h-32 sm:w-32" />
                   <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Portfolio</p>
-                    <h3 className="mt-2 font-display text-2xl font-semibold uppercase leading-none text-ink">{item.title}</h3>
+                    <h3 className="mt-2 font-display text-2xl font-semibold leading-none text-ink">{item.title}</h3>
                     <p className="mt-3 line-clamp-3 text-sm leading-6 text-steel">{item.challengeSummary}</p>
                   </div>
                 </Link>
@@ -195,6 +202,8 @@ export default function HomePage() {
             title="Trusted By Teams That Need Repeatable Manufacturing Support"
             description="Logo-led presentation and concise client cards mirror the reference structure while keeping the site connected to your CMS data."
             tone="light"
+            titleClassName={HOME_SECTION_HEADING_CLASS}
+            containerClassName={HOME_SECTION_CONTAINER_CLASS}
           />
 
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -203,7 +212,7 @@ export default function HomePage() {
                 <div className="logo-cloud flex h-20 items-center justify-center rounded-[1.1rem] p-4">
                   <img src={client.logoUrl} alt={client.name} className="max-h-10 w-full object-contain" />
                 </div>
-                <h3 className="mt-4 font-display text-2xl font-semibold uppercase text-white">{client.name}</h3>
+                <h3 className="mt-4 font-display text-2xl font-semibold text-white">{client.name}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-300">{client.summary}</p>
               </article>
             ))}
@@ -223,6 +232,8 @@ export default function HomePage() {
             eyebrow="Frequently Asked Questions"
             title="Common Questions Before A Program Starts"
             description="Structured FAQ blocks help the homepage read more like a serious engineering partner site, similar to the reference experience."
+            titleClassName={HOME_SECTION_HEADING_CLASS}
+            containerClassName={HOME_SECTION_CONTAINER_CLASS}
           />
 
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
@@ -252,6 +263,8 @@ export default function HomePage() {
           eyebrow="Insights"
           title="Latest Reads From The Shop Floor"
           description="Editorial cards echo the reference site's publishing blocks while keeping your existing CMS-driven blog structure."
+          titleClassName={HOME_SECTION_HEADING_CLASS}
+          containerClassName={HOME_SECTION_CONTAINER_CLASS}
         />
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -260,7 +273,7 @@ export default function HomePage() {
               {post.coverImageUrl && <img src={post.coverImageUrl} alt={post.title} className="h-56 w-full object-cover" />}
               <div className="p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">{post.categoryName}</p>
-                <h3 className="mt-3 font-display text-3xl font-semibold uppercase leading-none text-ink">{post.title}</h3>
+                <h3 className="mt-3 font-display text-3xl font-semibold leading-none text-ink">{post.title}</h3>
                 <p className="mt-4 text-base leading-7 text-steel">{post.excerpt}</p>
                 <span className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ink">
                   Read Article <ArrowRight size={16} />
@@ -282,7 +295,7 @@ export default function HomePage() {
           <div className="section-panel-dark overflow-hidden rounded-[2.5rem] px-8 py-10 text-white lg:flex lg:items-center lg:justify-between lg:px-12">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-sand">Start Your Project</p>
-              <h2 className="mt-3 font-display text-4xl font-semibold uppercase leading-none text-white">Bring Your Next Requirement Into Review</h2>
+              <h2 className="mt-3 font-display text-4xl font-semibold leading-none text-white">Bring Your Next Requirement Into Review</h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
                 Share your drawing package, target quantity, or machining challenge and our team will review the best path forward.
               </p>

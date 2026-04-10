@@ -1,14 +1,44 @@
 import { useEffect } from 'react';
 
-export function usePageMeta({ title, description }) {
+function upsertMeta(selector, attributes) {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = document.createElement('meta');
+    document.head.appendChild(element);
+  }
+  Object.entries(attributes).forEach(([key, value]) => {
+    element.setAttribute(key, value);
+  });
+}
+
+function upsertLink(selector, rel, href) {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = document.createElement('link');
+    element.setAttribute('rel', rel);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('href', href);
+}
+
+export function usePageMeta({ title, description, image, path, type = 'website' }) {
   useEffect(() => {
     document.title = title;
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'description';
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', description);
-  }, [title, description]);
+    const origin = window.location.origin;
+    const resolvedPath = path || window.location.pathname;
+    const canonicalUrl = new URL(resolvedPath, origin).toString();
+    const imageUrl = image ? new URL(image, origin).toString() : `${origin}/images/cnc/photos/cnc-photo-01.jpg`;
+
+    upsertMeta('meta[name="description"]', { name: 'description', content: description });
+    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title });
+    upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description });
+    upsertMeta('meta[property="og:type"]', { property: 'og:type', content: type });
+    upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: imageUrl });
+    upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });
+    upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
+    upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description });
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: imageUrl });
+    upsertLink('link[rel="canonical"]', 'canonical', canonicalUrl);
+  }, [title, description, image, path, type]);
 }

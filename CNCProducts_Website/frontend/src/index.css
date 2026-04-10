@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --brand-ink: #0f2235;
-  --brand-steel: #52667b;
-  --brand-mist: #f5f2eb;
-  --brand-sand: #c9a364;
-  --brand-ember: #a66d2f;
-  --brand-panel: #fffdf9;
-  --brand-line: rgba(15, 34, 53, 0.12);
-  --brand-font-display: 'Barlow Condensed', sans-serif;
-  --brand-font-body: 'Source Sans 3', sans-serif;
-  --brand-shadow-card: 0 24px 64px rgba(15, 34, 53, 0.08);
-  --brand-shadow-reading: 0 14px 36px rgba(15, 34, 53, 0.1);
+  --brand-ink: var(--theme-ink, #0f2235);
+  --brand-steel: var(--theme-steel, #52667b);
+  --brand-mist: var(--theme-mist, #f5f2eb);
+  --brand-sand: var(--theme-sand, #c9a364);
+  --brand-ember: var(--theme-ember, #a66d2f);
+  --brand-panel: var(--theme-panel, #fffdf9);
+  --brand-line: var(--theme-line, rgba(15, 34, 53, 0.12));
+  --brand-font-display: var(--theme-font-display, 'Barlow Condensed', sans-serif);
+  --brand-font-body: var(--theme-font-body, 'Source Sans 3', sans-serif);
+  --brand-shadow-card: var(--theme-shadow-card, 0 24px 64px rgba(15, 34, 53, 0.08));
+  --brand-shadow-reading: var(--theme-shadow-reading, 0 14px 36px rgba(15, 34, 53, 0.1));
   --brand-radius-xl: 1rem;
   --brand-radius-xxl: 1.5rem;
   --brand-radius-hero: 2.5rem;
@@ -164,7 +164,6 @@ img {
   font-weight: 600;
   line-height: 0.96;
   letter-spacing: -0.01em;
-  text-transform: uppercase;
 }
 
 .lead-copy {

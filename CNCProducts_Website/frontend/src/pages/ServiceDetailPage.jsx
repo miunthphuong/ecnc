@@ -15,6 +15,9 @@ export default function ServiceDetailPage() {
   usePageMeta({
     title: service ? `${service.title} | E-CNC` : 'Service | E-CNC',
     description: service?.metaDescription || 'Service detail page for E-CNC.',
+    image: service?.imageUrl,
+    path: `/services/${slug}`,
+    type: 'article',
   });
 
   if (service === null) {

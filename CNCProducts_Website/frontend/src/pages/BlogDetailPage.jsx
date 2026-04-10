@@ -16,6 +16,9 @@ export default function BlogDetailPage() {
   usePageMeta({
     title: post ? `${post.title} | E-CNC` : 'Blog Post | E-CNC',
     description: post?.metaDescription || 'Blog post detail page for E-CNC.',
+    image: post?.coverImageUrl,
+    path: `/blog/${slug}`,
+    type: 'article',
   });
 
   if (post === null) {

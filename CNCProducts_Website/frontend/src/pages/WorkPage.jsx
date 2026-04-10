@@ -12,6 +12,8 @@ export default function WorkPage() {
   usePageMeta({
     title: `${slug.replaceAll('-', ' ')} | E-CNC`,
     description: 'Work and portfolio detail rendered from E-CNC CMS content.',
+    image: state.page?.heroImageUrl || state.portfolio[0]?.coverImageUrl,
+    path: `/work/${slug}`,
   });
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export default function WorkPage() {
     return (
       <div className="page-enter page-shell">
         <section className="section-reveal section-panel-dark overflow-hidden rounded-[2.5rem] p-7 text-white lg:p-10">
-          <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." tone="light" />
+          <SectionHeading eyebrow="Our Work" title="Portfolio" description="Selected programs showing complex part requirements translated into stable machining outcomes." tone="light" containerClassName="max-w-4xl" />
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             {state.portfolio.map((item, index) => (
               <Link
@@ -69,7 +71,7 @@ export default function WorkPage() {
       {state.page ? (
         <section className="section-reveal section-panel grid gap-10 rounded-[2.5rem] p-7 lg:grid-cols-[1fr_0.8fr] lg:p-10">
           <div>
-            <SectionHeading eyebrow="Our Work" title={state.page.title} description={state.page.metaDescription} />
+            <SectionHeading eyebrow="Our Work" title={state.page.title} description={state.page.metaDescription} containerClassName="max-w-4xl" />
             <div className="prose-content mt-8 text-steel">
               <p>{state.page.content}</p>
             </div>

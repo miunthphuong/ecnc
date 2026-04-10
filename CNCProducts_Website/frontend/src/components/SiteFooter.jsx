@@ -27,6 +27,8 @@ export default function SiteFooter() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-sand">Connect</p>
           <div className="mt-5 grid gap-3 text-sm text-slate-300">
             <p>Manufacturing reviews for prototypes, production runs, and engineering support.</p>
+            <p>Response window: Mon - Fri, 9:00am - 5:00pm</p>
+            <p>Project discussions handled through the contact form for traceable follow-up.</p>
             <Link className="footer-link uppercase tracking-[0.12em]" to="/contact">Request a Consultation</Link>
           </div>
         </div>
@@ -36,6 +38,7 @@ export default function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs uppercase tracking-[0.16em] text-slate-400 lg:flex-row lg:items-center lg:justify-between lg:px-10">
           <p>© 2026 E-CNC</p>
           <p>Precision Milling · Engineering Investigation · Production</p>
+          <p>Managed project reviews · Prompt response workflow</p>
         </div>
       </div>
     </footer>

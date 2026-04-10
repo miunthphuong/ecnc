@@ -65,7 +65,7 @@ export default function CompanyPage() {
 
       {slug === 'clients' && (
         <section className="section-panel rounded-[2.5rem] p-7 lg:p-10">
-          <SectionHeading eyebrow="Company" title="Clients" description="Manufacturing partnerships rendered from CMS with dynamic records." />
+          <SectionHeading eyebrow="Company" title="Clients" description="Manufacturing partnerships rendered from CMS with dynamic records." containerClassName="max-w-4xl" />
           <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {state.clients.map((client, index) => (
               <article key={client.id} className="section-reveal lift-card rounded-[1.6rem] grid-card p-6" style={{ animationDelay: `${index * 45}ms` }}>
@@ -80,7 +80,7 @@ export default function CompanyPage() {
 
       {slug === 'qa' && (
         <section className="section-panel-dark rounded-[2.5rem] p-7 text-white lg:p-10">
-          <SectionHeading eyebrow="Company" title="Questions & Answers" description="Common production and process questions maintained from the admin panel." tone="light" />
+          <SectionHeading eyebrow="Company" title="Questions & Answers" description="Common production and process questions maintained from the admin panel." tone="light" containerClassName="max-w-4xl" />
           <div className="mt-10 space-y-4">
             {state.qa.map((item, index) => (
               <article key={item.id} className="section-reveal rounded-[1.5rem] border border-white/10 bg-white/5 p-6" style={{ animationDelay: `${index * 45}ms` }}>

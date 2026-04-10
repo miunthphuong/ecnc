@@ -1,19 +1,21 @@
 const themeTokens = {
   colors: {
-    ink: '#08111f',
-    steel: '#314158',
-    mist: '#edf2f7',
-    sand: '#d5b58f',
-    ember: '#b14d2f',
+    ink: '#0f2235',
+    steel: '#52667b',
+    mist: '#f5f2eb',
+    sand: '#c9a364',
+    ember: '#a66d2f',
+    panel: '#fffdf9',
+    line: 'rgba(15, 34, 53, 0.12)',
     slateBorder: 'rgba(148, 163, 184, 0.28)',
   },
   fonts: {
-    display: '"Sora", sans-serif',
-    body: '"Manrope", sans-serif',
+    display: 'Barlow Condensed',
+    body: 'Source Sans 3',
   },
   shadows: {
-    card: '0 20px 60px rgba(8, 17, 31, 0.08)',
-    reading: '0 14px 28px rgba(15, 23, 42, 0.08)',
+    card: '0 24px 64px rgba(15, 34, 53, 0.08)',
+    reading: '0 14px 36px rgba(15, 34, 53, 0.1)',
   },
   radius: {
     xl: '1rem',

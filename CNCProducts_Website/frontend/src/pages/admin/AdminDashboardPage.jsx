@@ -12,6 +12,7 @@ export default function AdminDashboardPage() {
   const [seedStatus, setSeedStatus] = useState('');
   const [isSeeding, setIsSeeding] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [statsError, setStatsError] = useState('');
   const latestRequestRef = useRef(0);
 
   useEffect(() => {
@@ -27,11 +28,13 @@ export default function AdminDashboardPage() {
       .then((response) => {
         if (latestRequestRef.current === requestId) {
           setStats(response);
+          setStatsError('');
         }
       })
       .catch(() => {
         if (latestRequestRef.current === requestId) {
-          setStats({});
+          setStats((previous) => previous || {});
+          setStatsError('Unable to load dashboard metrics right now. Please try again.');
         }
       });
   }, [fromDate, rangeType, reloadNonce, toDate]);
@@ -98,6 +101,21 @@ export default function AdminDashboardPage() {
           </p>
         </div>
       </section>
+
+      {statsError ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p>{statsError}</p>
+            <button
+              type="button"
+              onClick={() => setReloadNonce((value) => value + 1)}
+              className="rounded-full border border-amber-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-800"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {rangeType === 'custom' && stats.fromDate && stats.toDate ? (
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-steel">

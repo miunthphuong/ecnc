@@ -16,6 +16,9 @@ export default function PortfolioDetailPage() {
   usePageMeta({
     title: item ? `${item.title} | E-CNC` : 'Portfolio | E-CNC',
     description: item?.metaDescription || 'Portfolio detail page for E-CNC.',
+    image: item?.coverImageUrl,
+    path: `/work/portfolio/${portfolioSlug}`,
+    type: 'article',
   });
 
   if (item === null) {
@@ -29,7 +32,7 @@ export default function PortfolioDetailPage() {
   return (
     <div className="page-enter page-shell">
       <section className="section-reveal section-panel rounded-[2.5rem] p-7 lg:p-10">
-        <SectionHeading eyebrow="Portfolio" title={item.title} description={item.challengeSummary} />
+        <SectionHeading eyebrow="Portfolio" title={item.title} description={item.challengeSummary} containerClassName="max-w-4xl" />
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">

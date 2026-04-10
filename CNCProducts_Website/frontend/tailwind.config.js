@@ -12,8 +12,8 @@ export default {
         ember: themeTokens.colors.ember,
       },
       fontFamily: {
-        display: ['"Sora"', 'sans-serif'],
-        body: ['"Manrope"', 'sans-serif'],
+        display: [themeTokens.fonts.display, 'sans-serif'],
+        body: [themeTokens.fonts.body, 'sans-serif'],
       },
       boxShadow: {
         card: themeTokens.shadows.card,

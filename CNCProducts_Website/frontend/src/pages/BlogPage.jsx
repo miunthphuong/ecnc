@@ -18,7 +18,25 @@ export default function BlogPage() {
   }, []);
 
   if (!posts) {
-    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading blog posts" /></div>;
+    return <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10"><LoadingState label="Loading blog posts" description="Fetching the latest articles from the E-CNC journal." /></div>;
+  }
+
+  if (posts.length === 0) {
+    return (
+      <div className="page-enter page-shell">
+        <div className="section-panel rounded-[2.5rem] p-8 text-center lg:p-10">
+          <p className="eyebrow-label text-ember">Journal</p>
+          <h1 className="headline-display text-ink">No Articles Published Yet</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-steel">
+            New CNC and manufacturing insights will appear here once the publishing queue is live.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/services" className="cta-button">Explore Services</Link>
+            <Link to="/contact" className="cta-button-secondary">Contact E-CNC</Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const [featured, ...restPosts] = posts;
@@ -30,6 +48,7 @@ export default function BlogPage() {
           eyebrow="Journal"
           title="Operational insight for better CNC decisions."
           description="Editorial-format posts maintained in CMS and presented with a publishing-style layout."
+          containerClassName="max-w-4xl"
         />
 
         {featured && (
@@ -37,7 +56,7 @@ export default function BlogPage() {
             <img src={featured.coverImageUrl} alt={featured.title} className="h-full min-h-[300px] w-full object-cover" />
             <div className="p-7 lg:p-8">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-ember">Featured Story</p>
-              <h2 className="mt-3 font-display text-4xl font-semibold uppercase leading-none text-ink">{featured.title}</h2>
+              <h2 className="mt-3 font-display text-4xl font-semibold leading-none text-ink">{featured.title}</h2>
               <p className="mt-4 text-base leading-8 text-steel">{featured.excerpt}</p>
               <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-ink">Read full article</p>
             </div>
@@ -56,7 +75,7 @@ export default function BlogPage() {
             <img src={post.coverImageUrl} alt={post.title} className="h-24 w-28 rounded-xl object-cover sm:h-28 sm:w-36" />
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ember">{post.categoryName} · #{index + 2}</p>
-              <h3 className="mt-2 line-clamp-2 font-display text-2xl font-semibold uppercase leading-none text-ink">{post.title}</h3>
+              <h3 className="mt-2 line-clamp-2 font-display text-2xl font-semibold leading-none text-ink">{post.title}</h3>
               <p className="mt-2 line-clamp-2 text-sm leading-6 text-steel">{post.excerpt}</p>
             </div>
           </Link>

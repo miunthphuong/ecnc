@@ -190,6 +190,7 @@ export default function ContactPage() {
           title="Bring a project, drawing package, or production requirement into review."
           description="Our team responds within one business day for prototypes through full production runs."
           tone="light"
+          containerClassName="max-w-4xl"
         />
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
