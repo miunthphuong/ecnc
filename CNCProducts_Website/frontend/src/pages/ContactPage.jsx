@@ -31,12 +31,63 @@ const INITIAL_FORM = {
   preferredCallTime: 'BUSINESS_HOURS',
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^[+]?[(]?[0-9\s\-()]{7,20}$/;
+
+function validateContactField(name, value) {
+  const trimmed = String(value || '').trim();
+  if (name === 'name') {
+    if (!trimmed) {
+      return 'Please enter your full name.';
+    }
+    if (trimmed.length < 2) {
+      return 'Full name needs at least 2 characters.';
+    }
+  }
+  if (name === 'email') {
+    if (!trimmed) {
+      return 'Please enter your email address.';
+    }
+    if (!EMAIL_REGEX.test(trimmed)) {
+      return 'Email format is not valid.';
+    }
+  }
+  if (name === 'phone' && trimmed && !PHONE_REGEX.test(trimmed)) {
+    return 'Phone number format looks incorrect.';
+  }
+  if (name === 'inquiryType' && !trimmed) {
+    return 'Please choose a contact type.';
+  }
+  if (name === 'message') {
+    if (!trimmed) {
+      return 'Please enter your message.';
+    }
+    if (trimmed.length < 20) {
+      return 'Message needs at least 20 characters.';
+    }
+  }
+  return '';
+}
+
+function validateContactForm(form) {
+  const keys = ['name', 'email', 'phone', 'inquiryType', 'message'];
+  return keys.reduce((acc, key) => {
+    const message = validateContactField(key, form[key]);
+    if (message) {
+      acc[key] = message;
+    }
+    return acc;
+  }, {});
+}
+
 export default function ContactPage() {
   const [contacts, setContacts] = useState(null);
   const [contactTypes, setContactTypes] = useState(CONTACT_INQUIRY_OPTIONS);
   const [form, setForm] = useState(INITIAL_FORM);
   const [submitState, setSubmitState] = useState('idle'); // idle | loading | success | error
   const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touchedFields, setTouchedFields] = useState({});
 
   usePageMeta({
     title: 'Contact | E-CNC',
@@ -62,22 +113,41 @@ export default function ContactPage() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      if (touchedFields[name]) {
+        const nextMessage = validateContactField(name, value);
+        setFieldErrors((current) => ({ ...current, [name]: nextMessage }));
+      }
+      return next;
+    });
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouchedFields((prev) => ({ ...prev, [name]: true }));
+    setFieldErrors((prev) => ({ ...prev, [name]: validateContactField(name, value) }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.inquiryType) {
+    const errors = validateContactForm(form);
+    if (Object.keys(errors).length > 0) {
+      setTouchedFields({ name: true, email: true, phone: true, inquiryType: true, message: true });
+      setFieldErrors(errors);
       setSubmitState('error');
-      setErrorMessage('Please select a contact type.');
+      setErrorMessage('Please review the highlighted fields and submit again.');
       return;
     }
     setSubmitState('loading');
     setErrorMessage('');
+    setFieldErrors({});
     try {
       await contentService.submitContact(form);
       setSubmitState('success');
       setForm(INITIAL_FORM);
+      setTouchedFields({});
+      setFieldErrors({});
     } catch (err) {
       setSubmitState('error');
       setErrorMessage(err?.response?.data?.message || 'Something went wrong. Please try again.');
@@ -249,11 +319,14 @@ export default function ContactPage() {
                       name="name"
                       type="text"
                       required
+                      onBlur={handleBlur}
+                      aria-invalid={Boolean(fieldErrors.name)}
                       value={form.name}
                       onChange={handleChange}
                       placeholder="John Smith"
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                      className={`mt-1.5 w-full rounded-xl bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:ring-2 ${fieldErrors.name ? 'border border-red-300 focus:border-red-400 focus:ring-red-200' : 'border border-slate-200 focus:border-ember focus:ring-ember/20'}`}
                     />
+                    {fieldErrors.name && <p className="mt-1.5 text-xs font-semibold text-red-600">{fieldErrors.name}</p>}
                   </div>
                   <div>
                     <label htmlFor="cf-email" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
@@ -264,11 +337,14 @@ export default function ContactPage() {
                       name="email"
                       type="email"
                       required
+                      onBlur={handleBlur}
+                      aria-invalid={Boolean(fieldErrors.email)}
                       value={form.email}
                       onChange={handleChange}
                       placeholder="john@company.com"
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                      className={`mt-1.5 w-full rounded-xl bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:ring-2 ${fieldErrors.email ? 'border border-red-300 focus:border-red-400 focus:ring-red-200' : 'border border-slate-200 focus:border-ember focus:ring-ember/20'}`}
                     />
+                    {fieldErrors.email && <p className="mt-1.5 text-xs font-semibold text-red-600">{fieldErrors.email}</p>}
                   </div>
                 </div>
 
@@ -292,11 +368,14 @@ export default function ContactPage() {
                       id="cf-phone"
                       name="phone"
                       type="tel"
+                      onBlur={handleBlur}
+                      aria-invalid={Boolean(fieldErrors.phone)}
                       value={form.phone}
                       onChange={handleChange}
                       placeholder="+1 555 000 0000"
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                      className={`mt-1.5 w-full rounded-xl bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:ring-2 ${fieldErrors.phone ? 'border border-red-300 focus:border-red-400 focus:ring-red-200' : 'border border-slate-200 focus:border-ember focus:ring-ember/20'}`}
                     />
+                    {fieldErrors.phone && <p className="mt-1.5 text-xs font-semibold text-red-600">{fieldErrors.phone}</p>}
                   </div>
                 </div>
 
@@ -309,15 +388,18 @@ export default function ContactPage() {
                       id="cf-inquiry-type"
                       name="inquiryType"
                       required
+                      onBlur={handleBlur}
+                      aria-invalid={Boolean(fieldErrors.inquiryType)}
                       value={form.inquiryType}
                       onChange={handleChange}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                      className={`mt-1.5 w-full rounded-xl bg-mist px-4 py-2.5 text-sm text-ink outline-none transition focus:ring-2 ${fieldErrors.inquiryType ? 'border border-red-300 focus:border-red-400 focus:ring-red-200' : 'border border-slate-200 focus:border-ember focus:ring-ember/20'}`}
                     >
                       <option value="" disabled>Select contact type</option>
                       {contactTypes.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
                       ))}
                     </select>
+                    {fieldErrors.inquiryType && <p className="mt-1.5 text-xs font-semibold text-red-600">{fieldErrors.inquiryType}</p>}
                   </div>
                   <div>
                     <label htmlFor="cf-preferred-call-time" className="block text-xs font-bold uppercase tracking-wide text-ink/60">
@@ -361,11 +443,14 @@ export default function ContactPage() {
                     name="message"
                     required
                     rows={5}
+                    onBlur={handleBlur}
+                    aria-invalid={Boolean(fieldErrors.message)}
                     value={form.message}
                     onChange={handleChange}
                     placeholder="Describe your part, material, tolerances, quantity, and target delivery..."
-                    className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:border-ember focus:ring-2 focus:ring-ember/20"
+                    className={`mt-1.5 w-full resize-none rounded-xl bg-mist px-4 py-2.5 text-sm text-ink placeholder-slate-400 outline-none transition focus:ring-2 ${fieldErrors.message ? 'border border-red-300 focus:border-red-400 focus:ring-red-200' : 'border border-slate-200 focus:border-ember focus:ring-ember/20'}`}
                   />
+                  {fieldErrors.message && <p className="mt-1.5 text-xs font-semibold text-red-600">{fieldErrors.message}</p>}
                 </div>
 
                 {submitState === 'error' && (

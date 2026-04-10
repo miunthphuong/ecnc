@@ -132,6 +132,12 @@ export default function AdminContactSubmissionsPage() {
               type="text"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  applyFilters();
+                }
+              }}
               placeholder="Name, email, subject, message"
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
             />
@@ -152,11 +158,7 @@ export default function AdminContactSubmissionsPage() {
             <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Contact type</label>
             <select
               value={inquiryTypeFilter}
-              onChange={(event) => {
-                const nextValue = event.target.value;
-                setInquiryTypeFilter(nextValue);
-                loadSubmissions(0, { inquiryTypeFilter: nextValue });
-              }}
+              onChange={(event) => setInquiryTypeFilter(event.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
             >
               <option value="all">All</option>

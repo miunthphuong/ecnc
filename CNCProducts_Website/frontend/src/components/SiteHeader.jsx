@@ -47,6 +47,7 @@ const primaryLinks = [
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const [expandedKey, setExpandedKey] = useState(null);
+  const [desktopOpenKey, setDesktopOpenKey] = useState(null);
   const [navigationGroups, setNavigationGroups] = useState(fallbackGroups);
 
   useEffect(() => {
@@ -82,19 +83,63 @@ export default function SiteHeader() {
             </NavLink>
 
             {navigationGroups.map((group) => (
-              <div key={group.key} className="group relative">
-                <Link to={group.path} className="site-nav-link inline-flex items-center gap-2">
+              <div
+                key={group.key}
+                className="group relative"
+                onMouseEnter={() => setDesktopOpenKey(group.key)}
+                onMouseLeave={() => setDesktopOpenKey((current) => (current === group.key ? null : current))}
+                onFocus={() => setDesktopOpenKey(group.key)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setDesktopOpenKey((current) => (current === group.key ? null : current));
+                  }
+                }}
+              >
+                <Link
+                  to={group.path}
+                  aria-expanded={desktopOpenKey === group.key}
+                  aria-controls={`desktop-nav-menu-${group.key}`}
+                  className="site-nav-link inline-flex items-center gap-2"
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      setDesktopOpenKey(group.key);
+                      requestAnimationFrame(() => {
+                        const firstItem = document.querySelector(`#desktop-nav-menu-${group.key} a`);
+                        firstItem?.focus();
+                      });
+                    }
+                    if (event.key === 'Escape') {
+                      setDesktopOpenKey(null);
+                    }
+                  }}
+                >
                   {group.label}
-                  <ChevronDown size={15} className="transition group-hover:rotate-180" />
+                  <ChevronDown size={15} className={`transition ${desktopOpenKey === group.key ? 'rotate-180' : ''}`} />
                 </Link>
 
-                <div className="pointer-events-none absolute left-0 top-full z-50 pt-5 opacity-0 transition duration-150 group-hover:pointer-events-auto group-hover:opacity-100">
+                <div
+                  id={`desktop-nav-menu-${group.key}`}
+                  role="menu"
+                  className={`absolute left-0 top-full z-50 pt-5 transition duration-150 ${desktopOpenKey === group.key ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+                >
                   <div className="min-w-[18rem] rounded-[1.4rem] border border-[rgba(15,34,53,0.1)] bg-white p-3 shadow-[0_20px_50px_rgba(15,34,53,0.12)]">
                     {group.items.map((item) => (
                       <Link
                         key={item.path}
                         to={item.path}
+                        role="menuitem"
                         className="block rounded-[1rem] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-steel transition hover:bg-[#f7f2ea] hover:text-ink"
+                        onKeyDown={(event) => {
+                          if (event.key === 'Escape') {
+                            event.preventDefault();
+                            setDesktopOpenKey(null);
+                            requestAnimationFrame(() => {
+                              const trigger = document.querySelector(`[aria-controls="desktop-nav-menu-${group.key}"]`);
+                              trigger?.focus();
+                            });
+                          }
+                        }}
                       >
                         {item.label}
                       </Link>

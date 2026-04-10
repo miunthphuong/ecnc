@@ -8,7 +8,7 @@ export default function AdminLoginPage() {
   const location = useLocation();
   const { login } = useAuth();
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
-  const [form, setForm] = useState({ username: 'admin', password: 'Admin@12345' });
+  const [form, setForm] = useState({ username: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,11 +41,24 @@ export default function AdminLoginPage() {
         <div className="mt-8 space-y-5">
           <div>
             <label className="admin-label">Username</label>
-            <input className="admin-input" value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} />
+            <input
+              className="admin-input"
+              value={form.username}
+              placeholder="Enter username"
+              autoComplete="username"
+              onChange={(event) => setForm({ ...form, username: event.target.value })}
+            />
           </div>
           <div>
             <label className="admin-label">Password</label>
-            <input type="password" className="admin-input" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+            <input
+              type="password"
+              className="admin-input"
+              value={form.password}
+              placeholder="Enter password"
+              autoComplete="current-password"
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
+            />
           </div>
         </div>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

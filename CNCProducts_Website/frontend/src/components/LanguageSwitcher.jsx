@@ -32,14 +32,39 @@ function setGoogTransCookie(langCode) {
 
 export default function LanguageSwitcher() {
   const [selectedLanguage, setSelectedLanguage] = useState(getLangFromCookie);
+  const [isApplying, setIsApplying] = useState(false);
 
-  const handleLanguageChange = (event) => {
+  const applyGoogleTranslateLanguage = (langCode) => {
+    const target = langCode || 'en';
+    const maxAttempts = 20;
+    let attempts = 0;
+
+    return new Promise((resolve) => {
+      const timer = setInterval(() => {
+        attempts += 1;
+        const combo = document.querySelector('.goog-te-combo');
+        if (combo) {
+          combo.value = target;
+          combo.dispatchEvent(new Event('change'));
+          clearInterval(timer);
+          resolve(true);
+          return;
+        }
+        if (attempts >= maxAttempts) {
+          clearInterval(timer);
+          resolve(false);
+        }
+      }, 120);
+    });
+  };
+
+  const handleLanguageChange = async (event) => {
     const nextLang = event.target.value;
     setSelectedLanguage(nextLang);
     setGoogTransCookie(nextLang);
-    // Full page reload so Google Translate (loaded in index.html) can re-translate
-    // the entire freshly-rendered DOM with the new language.
-    window.location.reload();
+    setIsApplying(true);
+    await applyGoogleTranslateLanguage(nextLang);
+    setTimeout(() => setIsApplying(false), 280);
   };
 
   return (
@@ -55,6 +80,13 @@ export default function LanguageSwitcher() {
           <option key={option.code} value={option.code}>{option.label}</option>
         ))}
       </select>
+      {isApplying && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/20 backdrop-blur-[1px]">
+          <div className="rounded-full bg-white px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink shadow-card">
+            Updating language...
+          </div>
+        </div>
+      )}
     </div>
   );
 }

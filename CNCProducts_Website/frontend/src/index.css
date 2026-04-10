@@ -38,6 +38,15 @@ body {
   box-sizing: border-box;
 }
 
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid rgba(166, 109, 47, 0.45);
+  outline-offset: 2px;
+}
+
+:where(button, input, select, textarea):focus:not(:focus-visible) {
+  outline: none;
+}
+
 img {
   display: block;
   max-width: 100%;
