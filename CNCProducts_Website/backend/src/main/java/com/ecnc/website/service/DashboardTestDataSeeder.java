@@ -74,7 +74,7 @@ public class DashboardTestDataSeeder {
         jdbcTemplate.update(
             """
                 insert into contact_submissions
-                (name, email, company, phone, subject, message, inquiry_type, read, created_at, updated_at, deleted)
+                (name, email, company, phone, subject, message, inquiry_type, is_read, created_at, updated_at, deleted)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             "Stats Seed Contact " + index,

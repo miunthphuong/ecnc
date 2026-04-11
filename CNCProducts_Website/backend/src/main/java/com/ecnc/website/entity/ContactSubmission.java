@@ -47,7 +47,7 @@ public class ContactSubmission extends BaseEntity {
     @Default
     private String preferredCallTime = "BUSINESS_HOURS";
 
-    @Column(nullable = false)
+    @Column(name = "is_read", nullable = false)
     @Default
     private boolean read = false;
 }

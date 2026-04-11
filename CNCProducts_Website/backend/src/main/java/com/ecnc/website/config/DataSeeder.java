@@ -157,7 +157,7 @@ public class DataSeeder {
         jdbcTemplate.update(
             """
                 insert into contact_submissions
-                (name, email, company, phone, subject, message, inquiry_type, read, created_at, updated_at, deleted)
+                (name, email, company, phone, subject, message, inquiry_type, is_read, created_at, updated_at, deleted)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             "Stats Seed Contact " + index,
@@ -596,7 +596,7 @@ public class DataSeeder {
             jdbcTemplate.update(
                 """
                     insert into contact_submissions
-                    (name, email, company, phone, subject, message, inquiry_type, read, created_at, updated_at, deleted)
+                    (name, email, company, phone, subject, message, inquiry_type, is_read, created_at, updated_at, deleted)
                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 s.name(), s.email(), s.company(), s.phone(),
