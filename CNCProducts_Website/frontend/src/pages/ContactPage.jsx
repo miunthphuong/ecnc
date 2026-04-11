@@ -20,8 +20,6 @@ const CALL_TIME_OPTIONS = [
   { value: 'EVENING', label: 'Evening (18:00 - 21:00)' },
 ];
 
-const CONTACT_FIELD_ORDER = ['name', 'email', 'phone', 'inquiryType', 'message'];
-
 const INITIAL_FORM = {
   name: '',
   email: '',
@@ -139,14 +137,6 @@ export default function ContactPage() {
       setFieldErrors(errors);
       setSubmitState('error');
       setErrorMessage('Please review the highlighted fields and submit again.');
-      const firstInvalidField = CONTACT_FIELD_ORDER.find((fieldName) => errors[fieldName]);
-      if (firstInvalidField) {
-        requestAnimationFrame(() => {
-          const field = document.querySelector(`[name="${firstInvalidField}"]`);
-          field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          field?.focus();
-        });
-      }
       return;
     }
     setSubmitState('loading');
