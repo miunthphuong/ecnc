@@ -9,8 +9,10 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  const requestUrl = String(config.url || '');
+  const isAdminApiRequest = requestUrl.startsWith('/api/admin');
   const token = localStorage.getItem('ecnc-admin-token');
-  if (token) {
+  if (token && isAdminApiRequest) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;

@@ -248,6 +248,24 @@ public class DataSeeder {
 
     private void seedPages() {
         upsertPage(
+            "home",
+            "Home",
+            "E-CNC delivers precision CNC milling with a practical path from prototype validation to stable production execution.",
+            photo(18),
+            NavigationSection.NONE,
+            false,
+            0
+        );
+        upsertPage(
+            "contact",
+            "Contact",
+            "Contact E-CNC to discuss CNC machining scope, delivery planning, and production support requirements.",
+            photo(17),
+            NavigationSection.NONE,
+            false,
+            0
+        );
+        upsertPage(
             "about-us",
             "About Us",
             "E-CNC combines engineering rigor with dependable CNC milling execution for industrial parts, fixtures, and repeatable production programs.",

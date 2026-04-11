@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { resolveMediaUrl } from '../services/mediaUrl';
 
 function upsertMeta(selector, attributes) {
   let element = document.head.querySelector(selector);
@@ -27,7 +28,8 @@ export function usePageMeta({ title, description, image, path, type = 'website' 
     const origin = window.location.origin;
     const resolvedPath = path || window.location.pathname;
     const canonicalUrl = new URL(resolvedPath, origin).toString();
-    const imageUrl = image ? new URL(image, origin).toString() : `${origin}/images/cnc/photos/cnc-photo-01.jpg`;
+    const normalizedImage = image ? resolveMediaUrl(image) : null;
+    const imageUrl = normalizedImage ? new URL(normalizedImage, origin).toString() : `${origin}/images/cnc/photos/cnc-photo-01.jpg`;
 
     upsertMeta('meta[name="description"]', { name: 'description', content: description });
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title });

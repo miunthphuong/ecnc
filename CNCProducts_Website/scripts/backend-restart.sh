@@ -22,10 +22,10 @@ echo "[backend-restart] Starting backend..."
 PID=$!
 
 echo "[backend-restart] Waiting for health endpoint..."
-for _ in $(seq 1 45); do
+for _ in $(seq 1 120); do
   if curl -sS "http://localhost:${PORT}/actuator/health" >/dev/null 2>&1; then
     echo "[backend-restart] Backend is UP at http://localhost:${PORT}"
-    wait "$PID"
+    disown "$PID" 2>/dev/null || true
     exit 0
   fi
   if ! kill -0 "$PID" 2>/dev/null; then
