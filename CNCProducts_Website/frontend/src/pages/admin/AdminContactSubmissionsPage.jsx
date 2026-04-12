@@ -130,6 +130,8 @@ export default function AdminContactSubmissionsPage() {
   const [replySuccess, setReplySuccess] = useState('');
   const [replyDetailModal, setReplyDetailModal] = useState(null); // { subject, recipient, body, status, createdAt, errorMessage }
   const [previewMode, setPreviewMode] = useState({}); // { [submissionId]: boolean }
+  const [deleteConfirm, setDeleteConfirm] = useState(null); // { id, label }
+  const [deletingSubmissionId, setDeletingSubmissionId] = useState(null);
 
   function buildFilterParams(page, overrides = {}) {
     const nextQuery = overrides.query ?? query;
@@ -200,12 +202,15 @@ export default function AdminContactSubmissionsPage() {
   }
 
   async function handleDelete(id) {
+    setDeletingSubmissionId(id);
     try {
       await adminService.deleteContactSubmission(id);
       const nextPage = submissions.length === 1 && currentPage > 0 ? currentPage - 1 : currentPage;
       await loadSubmissions(nextPage);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Unable to delete submission');
+    } finally {
+      setDeletingSubmissionId(null);
     }
   }
 
@@ -341,6 +346,47 @@ export default function AdminContactSubmissionsPage() {
 
   return (
     <div>
+      {deleteConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => (deletingSubmissionId ? null : setDeleteConfirm(null))}
+        >
+          <div
+            className="w-full max-w-md rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-slate-100 px-6 py-4">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-red-600">Confirm delete</p>
+              <p className="mt-2 text-sm leading-6 text-steel">
+                Are you sure you want to delete this submission ({deleteConfirm.label})?
+                This action cannot be undone.
+              </p>
+            </div>
+            <div className="flex justify-end gap-3 px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                disabled={Boolean(deletingSubmissionId)}
+                className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-steel disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await handleDelete(deleteConfirm.id);
+                  setDeleteConfirm(null);
+                }}
+                disabled={Boolean(deletingSubmissionId)}
+                className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white disabled:opacity-60"
+              >
+                {deletingSubmissionId ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Reply detail modal */}
       {replyDetailModal && (
         <div
@@ -574,7 +620,7 @@ export default function AdminContactSubmissionsPage() {
                 </button>
                 {role === 'ADMIN' ? (
                   <button
-                    onClick={() => handleDelete(item.id)}
+                    onClick={() => setDeleteConfirm({ id: item.id, label: item.email || item.name || `#${item.id}` })}
                     className="rounded-full border border-red-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600"
                   >
                     Delete

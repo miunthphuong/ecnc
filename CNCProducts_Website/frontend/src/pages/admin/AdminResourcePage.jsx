@@ -127,6 +127,8 @@ export default function AdminResourcePage() {
   const [dateFilter, setDateFilter] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [deleteConfirm, setDeleteConfirm] = useState(null); // { id, label }
+  const [deletingItemId, setDeletingItemId] = useState(null);
 
   useEffect(() => {
     if (!schema) {
@@ -263,6 +265,7 @@ export default function AdminResourcePage() {
   }
 
   async function handleDelete(id) {
+    setDeletingItemId(id);
     try {
       await adminService.deleteResource(schema.endpoint, id);
       await refresh();
@@ -274,6 +277,8 @@ export default function AdminResourcePage() {
       }
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Unable to delete content');
+    } finally {
+      setDeletingItemId(null);
     }
   }
 
@@ -373,6 +378,47 @@ export default function AdminResourcePage() {
 
   return (
     <div className="space-y-8">
+      {deleteConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => (deletingItemId ? null : setDeleteConfirm(null))}
+        >
+          <div
+            className="w-full max-w-md rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-slate-100 px-6 py-4">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-red-600">Confirm delete</p>
+              <p className="mt-2 text-sm leading-6 text-steel">
+                Are you sure you want to delete this record ({deleteConfirm.label})?
+                This action cannot be undone.
+              </p>
+            </div>
+            <div className="flex justify-end gap-3 px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirm(null)}
+                disabled={Boolean(deletingItemId)}
+                className="rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-steel disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await handleDelete(deleteConfirm.id);
+                  setDeleteConfirm(null);
+                }}
+                disabled={Boolean(deletingItemId)}
+                className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white disabled:opacity-60"
+              >
+                {deletingItemId ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Search and List Section */}
       <div>
         <div className="flex items-end justify-between gap-4">
@@ -504,7 +550,7 @@ export default function AdminResourcePage() {
                             </button>
                           ) : null}
                           {canDelete ? (
-                            <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                            <button onClick={() => setDeleteConfirm({ id: item.id, label: item[listTitleField] || `#${item.id}` })} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
                               <Trash2 size={14} /> Delete
                             </button>
                           ) : null}
@@ -626,7 +672,7 @@ export default function AdminResourcePage() {
                         </button>
                       ) : null}
                       {canDelete ? (
-                        <button onClick={() => handleDelete(item.id)} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                        <button onClick={() => setDeleteConfirm({ id: item.id, label: item[listTitleField] || `#${item.id}` })} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
                           <Trash2 size={14} /> Delete
                         </button>
                       ) : null}
