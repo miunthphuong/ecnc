@@ -2,14 +2,19 @@ package com.ecnc.website.service.impl;
 
 import com.ecnc.website.dto.common.PagedResponse;
 import com.ecnc.website.dto.content.ContactSubmissionRequest;
+import com.ecnc.website.dto.content.ContactSubmissionReplyRequest;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.dto.content.EmailDispatchLogResponse;
+import com.ecnc.website.exception.BadRequestException;
 import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.repository.ContactSubmissionRepository;
+import com.ecnc.website.repository.EmailDispatchLogRepository;
 import com.ecnc.website.service.ContactSubmissionService;
 import com.ecnc.website.service.CustomerService;
 import com.ecnc.website.service.SystemSettingsService;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContactSubmissionServiceImpl implements ContactSubmissionService {
 
     private final ContactSubmissionRepository repository;
+    private final EmailDispatchLogRepository emailDispatchLogRepository;
     private final SystemSettingsService systemSettingsService;
     private final CustomerService customerService;
 
@@ -69,6 +75,52 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .orElseThrow(() -> new ResourceNotFoundException("Contact submission not found"));
         submission.setRead(true);
         return toResponse(repository.save(submission));
+    }
+
+    @Override
+    public ContactSubmissionResponse reply(Long id, ContactSubmissionReplyRequest request) {
+        ContactSubmission submission = repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Contact submission not found"));
+        if (submission.getEmail() == null || submission.getEmail().isBlank()) {
+            throw new BadRequestException("Contact submission has no recipient email");
+        }
+
+        systemSettingsService.sendContactReplyEmail(
+            submission.getEmail(),
+            submission.getName(),
+            request.getSubject(),
+            request.getMessage()
+        );
+
+        if (!submission.isRead()) {
+            submission.setRead(true);
+            submission = repository.save(submission);
+        }
+        return toResponse(submission);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EmailDispatchLogResponse> getReplyLogs(Long id, int size) {
+        ContactSubmission submission = repository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Contact submission not found"));
+
+        int pageSize = Math.min(Math.max(size, 1), 50);
+        var result = emailDispatchLogRepository.findByTypeAndRecipientOrderByCreatedAtDesc(
+            "CONTACT_MANUAL_REPLY",
+            submission.getEmail(),
+            PageRequest.of(0, pageSize, Sort.by(Sort.Direction.DESC, "createdAt"))
+        );
+
+        return result.getContent().stream().map(log -> EmailDispatchLogResponse.builder()
+            .id(log.getId())
+            .type(log.getType())
+            .status(log.getStatus())
+            .recipient(log.getRecipient())
+            .subject(log.getSubject())
+            .errorMessage(log.getErrorMessage())
+            .createdAt(log.getCreatedAt())
+            .build()).toList();
     }
 
     @Override

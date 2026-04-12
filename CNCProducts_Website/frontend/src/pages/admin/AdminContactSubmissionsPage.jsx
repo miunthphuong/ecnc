@@ -2,6 +2,30 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 
+const REPLY_TEMPLATES = [
+  {
+    key: 'QUOTE',
+    label: 'Quote follow-up',
+    subject: (item) => `Re: ${item.subject || 'Your quote request'}`,
+    message: (item) =>
+      `Hello ${item.name || 'Customer'},\n\nThank you for your interest in our CNC services. We reviewed your request and our team can support this project. Please share your drawing/specification file so we can send a detailed quote and timeline.\n\nBest regards,\nE-CNC Team`,
+  },
+  {
+    key: 'CAPABILITY',
+    label: 'Capability answer',
+    subject: (item) => `Re: ${item.subject || 'CNC service capabilities'}`,
+    message: (item) =>
+      `Hello ${item.name || 'Customer'},\n\nThanks for reaching out. We can support CNC machining for custom parts with strict tolerance requirements. Please send your material, quantity, and deadline so we can advise the best manufacturing approach.\n\nBest regards,\nE-CNC Team`,
+  },
+  {
+    key: 'PARTNERSHIP',
+    label: 'Partnership response',
+    subject: (item) => `Re: ${item.subject || 'Partnership opportunity'}`,
+    message: (item) =>
+      `Hello ${item.name || 'Customer'},\n\nThank you for your partnership proposal. We are interested in learning more. Please share your company profile and the collaboration model you have in mind, and we will arrange a follow-up discussion.\n\nBest regards,\nE-CNC Team`,
+  },
+];
+
 function formatDate(value) {
   if (!value) {
     return 'N/A';
@@ -39,6 +63,11 @@ export default function AdminContactSubmissionsPage() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [pageSize, setPageSize] = useState(20);
+  const [replyForms, setReplyForms] = useState({});
+  const [sendingReplyId, setSendingReplyId] = useState(null);
+  const [loadingReplyLogsId, setLoadingReplyLogsId] = useState(null);
+  const [replyLogsBySubmissionId, setReplyLogsBySubmissionId] = useState({});
+  const [replySuccess, setReplySuccess] = useState('');
 
   function buildFilterParams(page, overrides = {}) {
     const nextQuery = overrides.query ?? query;
@@ -115,6 +144,83 @@ export default function AdminContactSubmissionsPage() {
       await loadSubmissions(nextPage);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Unable to delete submission');
+    }
+  }
+
+  async function loadReplyHistory(id) {
+    setLoadingReplyLogsId(id);
+    try {
+      const logs = await adminService.getContactSubmissionReplies(id, { size: 5 });
+      setReplyLogsBySubmissionId((current) => ({ ...current, [id]: logs || [] }));
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to load reply history');
+    } finally {
+      setLoadingReplyLogsId(null);
+    }
+  }
+
+  function openReplyForm(item) {
+    setReplySuccess('');
+    loadReplyHistory(item.id);
+    setReplyForms((current) => ({
+      ...current,
+      [item.id]: current[item.id] || {
+        subject: item.subject ? `Re: ${item.subject}` : 'Re: Your contact request',
+        message: `Hello ${item.name || 'Customer'},\n\nThank you for contacting us.\n\nBest regards,\nE-CNC Team`,
+      },
+    }));
+  }
+
+  function applyReplyTemplate(id, item, template) {
+    setReplyForms((current) => ({
+      ...current,
+      [id]: {
+        subject: template.subject(item),
+        message: template.message(item),
+      },
+    }));
+  }
+
+  function closeReplyForm(id) {
+    setReplyForms((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+  }
+
+  function updateReplyField(id, field, value) {
+    setReplyForms((current) => ({
+      ...current,
+      [id]: {
+        ...(current[id] || { subject: '', message: '' }),
+        [field]: value,
+      },
+    }));
+  }
+
+  async function handleSendReply(id) {
+    const payload = replyForms[id] || { subject: '', message: '' };
+    if (!payload.subject?.trim() || !payload.message?.trim()) {
+      setError('Reply subject and message are required');
+      return;
+    }
+
+    setSendingReplyId(id);
+    setError('');
+    setReplySuccess('');
+    try {
+      await adminService.replyContactSubmission(id, {
+        subject: payload.subject.trim(),
+        message: payload.message.trim(),
+      });
+      setReplySuccess('Reply email sent successfully.');
+      await loadReplyHistory(id);
+      await loadSubmissions(currentPage);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to send reply email');
+    } finally {
+      setSendingReplyId(null);
     }
   }
 
@@ -234,6 +340,7 @@ export default function AdminContactSubmissionsPage() {
       </div>
 
       {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {replySuccess && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{replySuccess}</p>}
 
       {loading ? (
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-steel">Loading submissions...</p>
@@ -280,12 +387,12 @@ export default function AdminContactSubmissionsPage() {
                     Mark as read
                   </button>
                 )}
-                <a
-                  href={`mailto:${item.email}?subject=${encodeURIComponent(item.subject || 'Re: Your contact request')}`}
+                <button
+                  onClick={() => (replyForms[item.id] ? closeReplyForm(item.id) : openReplyForm(item))}
                   className="rounded-full border border-ink px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink"
                 >
-                  Reply
-                </a>
+                  {replyForms[item.id] ? 'Close reply form' : 'Reply in page'}
+                </button>
                 {role === 'ADMIN' ? (
                   <button
                     onClick={() => handleDelete(item.id)}
@@ -295,6 +402,79 @@ export default function AdminContactSubmissionsPage() {
                   </button>
                 ) : null}
               </div>
+
+              {replyForms[item.id] && (
+                <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Reply to {item.email}</p>
+
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {REPLY_TEMPLATES.map((template) => (
+                      <button
+                        key={template.key}
+                        type="button"
+                        onClick={() => applyReplyTemplate(item.id, item, template)}
+                        className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-steel"
+                      >
+                        {template.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Subject</label>
+                  <input
+                    type="text"
+                    value={replyForms[item.id].subject}
+                    onChange={(event) => updateReplyField(item.id, 'subject', event.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
+                    placeholder="Reply subject"
+                  />
+
+                  <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Message</label>
+                  <textarea
+                    rows={6}
+                    value={replyForms[item.id].message}
+                    onChange={(event) => updateReplyField(item.id, 'message', event.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink"
+                    placeholder="Type your reply..."
+                  />
+
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button
+                      onClick={() => handleSendReply(item.id)}
+                      disabled={sendingReplyId === item.id}
+                      className="rounded-full bg-ink px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {sendingReplyId === item.id ? 'Sending...' : 'Send reply email'}
+                    </button>
+                    <button
+                      onClick={() => closeReplyForm(item.id)}
+                      disabled={sendingReplyId === item.id}
+                      className="rounded-full border border-slate-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+
+                  <div className="mt-5 rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Recent replies</p>
+                    {loadingReplyLogsId === item.id ? (
+                      <p className="mt-2 text-sm text-steel">Loading reply history...</p>
+                    ) : (replyLogsBySubmissionId[item.id] || []).length === 0 ? (
+                      <p className="mt-2 text-sm text-steel">No replies sent yet.</p>
+                    ) : (
+                      <div className="mt-2 space-y-2">
+                        {(replyLogsBySubmissionId[item.id] || []).map((log) => (
+                          <div key={log.id} className="rounded-lg border border-slate-200 px-3 py-2">
+                            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ink">{log.subject}</p>
+                            <p className="mt-1 text-xs text-steel">{formatDate(log.createdAt)} · {log.status}</p>
+                            {log.errorMessage ? <p className="mt-1 text-xs text-red-600">{log.errorMessage}</p> : null}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </article>
           ))}
         </div>

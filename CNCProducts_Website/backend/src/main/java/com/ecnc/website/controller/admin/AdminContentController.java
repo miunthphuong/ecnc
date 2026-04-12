@@ -11,10 +11,12 @@ import com.ecnc.website.dto.content.ClientResponse;
 import com.ecnc.website.dto.content.ContactRequest;
 import com.ecnc.website.dto.content.ContactResponse;
 import com.ecnc.website.dto.content.ContactSubmissionResponse;
+import com.ecnc.website.dto.content.ContactSubmissionReplyRequest;
 import com.ecnc.website.dto.content.ContactTypeRequest;
 import com.ecnc.website.dto.content.ContactTypeResponse;
 import com.ecnc.website.dto.content.CustomerRequest;
 import com.ecnc.website.dto.content.CustomerResponse;
+import com.ecnc.website.dto.content.EmailDispatchLogResponse;
 import com.ecnc.website.dto.content.PageRequest;
 import com.ecnc.website.dto.content.PageResponse;
 import com.ecnc.website.dto.content.PortfolioRequest;
@@ -409,6 +411,22 @@ public class AdminContentController {
     @PutMapping("/contact-submissions/{id}/read")
     public ApiResponse<ContactSubmissionResponse> markSubmissionRead(@PathVariable Long id) {
         return ApiResponse.success(contactSubmissionService.markRead(id), "Submission marked as read");
+    }
+
+    @PostMapping("/contact-submissions/{id}/reply")
+    public ApiResponse<ContactSubmissionResponse> replyToSubmission(
+        @PathVariable Long id,
+        @Valid @RequestBody ContactSubmissionReplyRequest request
+    ) {
+        return ApiResponse.success(contactSubmissionService.reply(id, request), "Reply email sent successfully");
+    }
+
+    @GetMapping("/contact-submissions/{id}/replies")
+    public ApiResponse<List<EmailDispatchLogResponse>> getSubmissionReplies(
+        @PathVariable Long id,
+        @RequestParam(defaultValue = "5") int size
+    ) {
+        return ApiResponse.success(contactSubmissionService.getReplyLogs(id, size));
     }
 
     @DeleteMapping("/contact-submissions/{id}")

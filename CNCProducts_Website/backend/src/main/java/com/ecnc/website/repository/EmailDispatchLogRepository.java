@@ -7,4 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EmailDispatchLogRepository extends JpaRepository<EmailDispatchLog, Long> {
     Page<EmailDispatchLog> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    Page<EmailDispatchLog> findByTypeAndRecipientOrderByCreatedAtDesc(String type, String recipient, Pageable pageable);
 }

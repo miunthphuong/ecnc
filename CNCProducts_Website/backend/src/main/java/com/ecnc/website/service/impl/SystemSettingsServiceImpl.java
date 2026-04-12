@@ -14,6 +14,7 @@ import com.ecnc.website.service.SystemSettingsService;
 import com.ecnc.website.util.SettingsCrypto;
 import java.util.Properties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Propagation;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -50,7 +52,8 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         settings.setSmtpPort(request.getSmtpPort());
         settings.setSmtpUsername(trimToNull(request.getSmtpUsername()));
         if (request.getSmtpPassword() != null && !request.getSmtpPassword().isBlank()) {
-            settings.setSmtpPasswordEncrypted(settingsCrypto.encrypt(request.getSmtpPassword().trim()));
+            String normalizedPassword = normalizeSmtpPassword(request.getSmtpPassword());
+            settings.setSmtpPasswordEncrypted(settingsCrypto.encrypt(normalizedPassword));
         }
         settings.setSmtpFromEmail(trimToNull(request.getSmtpFromEmail()));
         settings.setSmtpFromName(trimToNull(request.getSmtpFromName()));
@@ -127,6 +130,19 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
     }
 
     @Override
+    public void sendContactReplyEmail(String to, String customerName, String subject, String body) {
+        EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
+        validateSnapshotForSending(snapshot);
+        String resolvedSubject = subject == null || subject.isBlank() ? "Reply from E-CNC" : subject;
+        String customer = (customerName == null || customerName.isBlank()) ? "Customer" : customerName;
+        String siteName = snapshot.siteName() == null || snapshot.siteName().isBlank() ? "E-CNC" : snapshot.siteName();
+        String resolvedBody = (body == null ? "" : body)
+            .replace("{{name}}", customer)
+            .replace("{{siteName}}", siteName);
+        sendPlainTextEmail("CONTACT_MANUAL_REPLY", snapshot, to, resolvedSubject, resolvedBody);
+    }
+
+    @Override
     public EmailSettingsSnapshot getEmailSettingsSnapshot() {
         SystemSetting settings = getOrCreateSettings();
         return new EmailSettingsSnapshot(
@@ -155,7 +171,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         sender.setHost(snapshot.smtpHost());
         sender.setPort(snapshot.smtpPort() == null ? 587 : snapshot.smtpPort());
         sender.setUsername(snapshot.smtpUsername());
-        sender.setPassword(snapshot.smtpPassword());
+        sender.setPassword(normalizeSmtpPassword(snapshot.smtpPassword()));
 
         Properties props = sender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
@@ -165,7 +181,20 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         props.put("mail.smtp.connectiontimeout", String.valueOf(SMTP_TIMEOUT_MS));
         props.put("mail.smtp.timeout", String.valueOf(SMTP_TIMEOUT_MS));
         props.put("mail.smtp.writetimeout", String.valueOf(SMTP_TIMEOUT_MS));
-        props.put("mail.debug", "false");
+        props.put("mail.debug", "true");
+        
+        // For port 465 (SSL), configure socket factory
+        if (snapshot.smtpSslEnabled() && snapshot.smtpPort() == 465) {
+            props.put("mail.smtp.socketFactory.port", "465");
+            props.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+            props.put("mail.smtp.socketFactory.fallback", "false");
+        }
+        
+        // Ensure TLS compatibility
+        if (snapshot.smtpStartTlsEnabled()) {
+            props.put("mail.smtp.starttls.required", "true");
+            props.put("mail.smtp.starttls.protocols", "TLSv1.2");
+        }
 
         try {
             var message = sender.createMimeMessage();
@@ -184,6 +213,11 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             sender.send(message);
             recordEmailLog(type, "SUCCESS", to, subject, null);
         } catch (Exception exception) {
+            // Log full exception chain to diagnose Gmail rejection cause
+            StringBuilder chain = new StringBuilder();
+            Throwable t = exception;
+            while (t != null) { chain.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage()).append(" >>> "); t = t.getCause(); }
+            log.error("SMTP_FULL_ERROR: {}", chain.toString());
             String detail = extractErrorMessage(exception);
             recordEmailLog(type, "FAILED", to, subject, detail);
             throw new BadRequestException("Unable to send email with the current SMTP configuration: " + detail);
@@ -285,6 +319,14 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private String normalizeSmtpPassword(String password) {
+        if (password == null) {
+            return null;
+        }
+        // Remove ALL whitespace including non-breaking space (\u00A0) often pasted from browsers
+        return password.replaceAll("[\\s\\u00A0\\u200B\\u200C\\u200D\\uFEFF]+", "").trim();
     }
 
     private String extractErrorMessage(Exception exception) {

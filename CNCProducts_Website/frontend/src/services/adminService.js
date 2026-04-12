@@ -17,6 +17,8 @@ export const adminService = {
   toggleResourceActive: async (endpoint, id) => getNormalized(api.patch(`/api/admin/${endpoint}/${id}/active`)),
   listContactSubmissions: async (params = { page: 0, size: 20 }) => getNormalized(api.get('/api/admin/contact-submissions', { params })),
   markContactSubmissionRead: async (id) => getNormalized(api.put(`/api/admin/contact-submissions/${id}/read`)),
+  replyContactSubmission: async (id, payload) => getNormalized(api.post(`/api/admin/contact-submissions/${id}/reply`, payload)),
+  getContactSubmissionReplies: async (id, params = { size: 5 }) => getNormalized(api.get(`/api/admin/contact-submissions/${id}/replies`, { params })),
   deleteContactSubmission: async (id) => getNormalized(api.delete(`/api/admin/contact-submissions/${id}`)),
   getSystemSettings: async () => getNormalized(api.get('/api/admin/system-settings')),
   updateSystemSettings: async (payload) => getNormalized(api.put('/api/admin/system-settings', payload)),
