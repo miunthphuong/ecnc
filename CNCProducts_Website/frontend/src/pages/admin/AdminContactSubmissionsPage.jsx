@@ -68,6 +68,7 @@ export default function AdminContactSubmissionsPage() {
   const [loadingReplyLogsId, setLoadingReplyLogsId] = useState(null);
   const [replyLogsBySubmissionId, setReplyLogsBySubmissionId] = useState({});
   const [replySuccess, setReplySuccess] = useState('');
+  const [replyDetailModal, setReplyDetailModal] = useState(null); // { subject, recipient, body, status, createdAt, errorMessage }
 
   function buildFilterParams(page, overrides = {}) {
     const nextQuery = overrides.query ?? query;
@@ -226,6 +227,52 @@ export default function AdminContactSubmissionsPage() {
 
   return (
     <div>
+      {/* Reply detail modal */}
+      {replyDetailModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setReplyDetailModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-ember">Reply detail</p>
+                <p className="mt-1 font-display text-xl font-semibold text-ink leading-snug">{replyDetailModal.subject}</p>
+              </div>
+              <button
+                onClick={() => setReplyDetailModal(null)}
+                className="mt-0.5 shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-steel hover:bg-slate-50"
+              >
+                Close
+              </button>
+            </div>
+            <div className="px-6 py-4 space-y-3">
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-steel">
+                <span><span className="font-semibold uppercase tracking-[0.1em]">To: </span>{replyDetailModal.recipient}</span>
+                <span><span className="font-semibold uppercase tracking-[0.1em]">Sent: </span>{formatDate(replyDetailModal.createdAt)}</span>
+                <span>
+                  <span className="font-semibold uppercase tracking-[0.1em]">Status: </span>
+                  <span className={replyDetailModal.status === 'SUCCESS' ? 'text-emerald-600 font-bold' : 'text-red-600 font-bold'}>
+                    {replyDetailModal.status}
+                  </span>
+                </span>
+              </div>
+              {replyDetailModal.errorMessage && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{replyDetailModal.errorMessage}</p>
+              )}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-steel mb-1.5">Message body</p>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-ink whitespace-pre-wrap max-h-80 overflow-y-auto">
+                  {replyDetailModal.body || <span className="italic text-steel">No body recorded</span>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <p className="text-xs font-bold uppercase tracking-[0.2em] text-ember">Admin Inbox</p>
       <h1 className="mt-3 font-display text-4xl font-semibold text-ink">CONTACT SUBMISSIONS</h1>
       <p className="mt-2 text-sm text-steel">Messages submitted from the public contact form.</p>
@@ -464,11 +511,21 @@ export default function AdminContactSubmissionsPage() {
                     ) : (
                       <div className="mt-2 space-y-2">
                         {(replyLogsBySubmissionId[item.id] || []).map((log) => (
-                          <div key={log.id} className="rounded-lg border border-slate-200 px-3 py-2">
+                          <button
+                            key={log.id}
+                            type="button"
+                            onClick={() => setReplyDetailModal(log)}
+                            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-left hover:border-ink hover:bg-slate-50 transition-colors"
+                          >
                             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ink">{log.subject}</p>
-                            <p className="mt-1 text-xs text-steel">{formatDate(log.createdAt)} · {log.status}</p>
+                            <p className="mt-1 text-xs text-steel">
+                              {formatDate(log.createdAt)} ·{' '}
+                              <span className={log.status === 'SUCCESS' ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold'}>
+                                {log.status}
+                              </span>
+                            </p>
                             {log.errorMessage ? <p className="mt-1 text-xs text-red-600">{log.errorMessage}</p> : null}
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}

@@ -118,6 +118,7 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             .status(log.getStatus())
             .recipient(log.getRecipient())
             .subject(log.getSubject())
+            .body(log.getBody())
             .errorMessage(log.getErrorMessage())
             .createdAt(log.getCreatedAt())
             .build()).toList();

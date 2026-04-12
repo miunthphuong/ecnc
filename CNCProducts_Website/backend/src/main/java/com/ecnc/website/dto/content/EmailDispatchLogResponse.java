@@ -14,5 +14,6 @@ public class EmailDispatchLogResponse {
     private final String recipient;
     private final String subject;
     private final String errorMessage;
+    private final String body;
     private final Instant createdAt;
 }

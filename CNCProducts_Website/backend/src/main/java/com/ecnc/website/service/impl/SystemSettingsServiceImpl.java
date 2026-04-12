@@ -211,7 +211,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
                 helper.setReplyTo(snapshot.supportEmail());
             }
             sender.send(message);
-            recordEmailLog(type, "SUCCESS", to, subject, null);
+            recordEmailLog(type, "SUCCESS", to, subject, body, null);
         } catch (Exception exception) {
             // Log full exception chain to diagnose Gmail rejection cause
             StringBuilder chain = new StringBuilder();
@@ -219,17 +219,19 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             while (t != null) { chain.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage()).append(" >>> "); t = t.getCause(); }
             log.error("SMTP_FULL_ERROR: {}", chain.toString());
             String detail = extractErrorMessage(exception);
-            recordEmailLog(type, "FAILED", to, subject, detail);
+            recordEmailLog(type, "FAILED", to, subject, body, detail);
             throw new BadRequestException("Unable to send email with the current SMTP configuration: " + detail);
         }
     }
 
-    private void recordEmailLog(String type, String status, String recipient, String subject, String errorMessage) {
+    private void recordEmailLog(String type, String status, String recipient, String subject, String body, String errorMessage) {
+        String truncatedBody = body != null && body.length() > 5000 ? body.substring(0, 5000) : body;
         emailDispatchLogRepository.save(EmailDispatchLog.builder()
             .type(type)
             .status(status)
             .recipient(recipient)
             .subject(subject)
+            .body(truncatedBody)
             .errorMessage(trimToNull(errorMessage))
             .build());
     }
@@ -241,6 +243,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             .status(entity.getStatus())
             .recipient(entity.getRecipient())
             .subject(entity.getSubject())
+            .body(entity.getBody())
             .errorMessage(entity.getErrorMessage())
             .createdAt(entity.getCreatedAt())
             .build();

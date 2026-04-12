@@ -34,4 +34,7 @@ public class EmailDispatchLog extends BaseEntity {
 
     @Column(length = 2000)
     private String errorMessage;
+
+    @Column(columnDefinition = "TEXT")
+    private String body;
 }
