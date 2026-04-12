@@ -73,12 +73,13 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
     public void sendTestEmail(TestEmailRequest request) {
         EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
         validateSnapshotForSending(snapshot);
-        sendPlainTextEmail(
+        sendEmail(
             "TEST",
             snapshot,
             request.getTo().trim(),
             "E-CNC system settings test email",
-            "This is a test email from the E-CNC admin system settings page.\n\nIf you received this message, the SMTP configuration is working correctly."
+            "This is a test email from the E-CNC admin system settings page.\n\nIf you received this message, the SMTP configuration is working correctly.",
+            false
         );
     }
 
@@ -105,7 +106,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
             return;
         }
         validateSnapshotForSending(snapshot);
-        sendPlainTextEmail("CONTACT_NOTIFICATION", snapshot, snapshot.contactNotificationRecipient(), subject, body);
+        sendEmail("CONTACT_NOTIFICATION", snapshot, snapshot.contactNotificationRecipient(), subject, body, false);
     }
 
     @Override
@@ -126,11 +127,11 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         body = body
             .replace("{{name}}", (customerName == null || customerName.isBlank()) ? "Customer" : customerName)
             .replace("{{siteName}}", snapshot.siteName() == null ? "E-CNC" : snapshot.siteName());
-        sendPlainTextEmail("CONTACT_AUTO_REPLY", snapshot, to, subject, body);
+        sendEmail("CONTACT_AUTO_REPLY", snapshot, to, subject, body, false);
     }
 
     @Override
-    public void sendContactReplyEmail(String to, String customerName, String subject, String body) {
+    public void sendContactReplyEmail(String to, String customerName, String subject, String body, boolean isHtml) {
         EmailSettingsSnapshot snapshot = getEmailSettingsSnapshot();
         validateSnapshotForSending(snapshot);
         String resolvedSubject = subject == null || subject.isBlank() ? "Reply from E-CNC" : subject;
@@ -139,7 +140,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         String resolvedBody = (body == null ? "" : body)
             .replace("{{name}}", customer)
             .replace("{{siteName}}", siteName);
-        sendPlainTextEmail("CONTACT_MANUAL_REPLY", snapshot, to, resolvedSubject, resolvedBody);
+        sendEmail("CONTACT_MANUAL_REPLY", snapshot, to, resolvedSubject, resolvedBody, isHtml);
     }
 
     @Override
@@ -166,7 +167,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         );
     }
 
-    private void sendPlainTextEmail(String type, EmailSettingsSnapshot snapshot, String to, String subject, String body) {
+    private void sendEmail(String type, EmailSettingsSnapshot snapshot, String to, String subject, String body, boolean isHtml) {
         JavaMailSenderImpl sender = new JavaMailSenderImpl();
         sender.setHost(snapshot.smtpHost());
         sender.setPort(snapshot.smtpPort() == null ? 587 : snapshot.smtpPort());
@@ -181,7 +182,7 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
         props.put("mail.smtp.connectiontimeout", String.valueOf(SMTP_TIMEOUT_MS));
         props.put("mail.smtp.timeout", String.valueOf(SMTP_TIMEOUT_MS));
         props.put("mail.smtp.writetimeout", String.valueOf(SMTP_TIMEOUT_MS));
-        props.put("mail.debug", "true");
+        props.put("mail.debug", "false");
         
         // For port 465 (SSL), configure socket factory
         if (snapshot.smtpSslEnabled() && snapshot.smtpPort() == 465) {
@@ -198,10 +199,10 @@ public class SystemSettingsServiceImpl implements SystemSettingsService {
 
         try {
             var message = sender.createMimeMessage();
-            var helper = new MimeMessageHelper(message, false, "UTF-8");
+            var helper = new MimeMessageHelper(message, isHtml, "UTF-8");
             helper.setTo(to);
             helper.setSubject(subject);
-            helper.setText(body, false);
+            helper.setText(body, isHtml);
             if (snapshot.smtpFromName() != null && !snapshot.smtpFromName().isBlank()) {
                 helper.setFrom(snapshot.smtpFromEmail(), snapshot.smtpFromName());
             } else {

@@ -13,7 +13,7 @@ public interface SystemSettingsService {
     PagedResponse<EmailDispatchLogResponse> getEmailLogs(int page, int size);
     void sendContactNotificationEmail(String subject, String body);
     void sendContactAutoReplyEmail(String to, String customerName);
-    void sendContactReplyEmail(String to, String customerName, String subject, String body);
+    void sendContactReplyEmail(String to, String customerName, String subject, String body, boolean isHtml);
     EmailSettingsSnapshot getEmailSettingsSnapshot();
 
     record EmailSettingsSnapshot(

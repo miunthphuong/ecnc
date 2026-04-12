@@ -89,7 +89,8 @@ public class ContactSubmissionServiceImpl implements ContactSubmissionService {
             submission.getEmail(),
             submission.getName(),
             request.getSubject(),
-            request.getMessage()
+            request.getMessage(),
+            request.isHtml()
         );
 
         if (!submission.isRead()) {

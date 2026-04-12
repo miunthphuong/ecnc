@@ -14,6 +14,8 @@ public class ContactSubmissionReplyRequest {
     private String subject;
 
     @NotBlank
-    @Size(max = 5000)
+    @Size(max = 50000)
     private String message;
+
+    private boolean html;
 }
