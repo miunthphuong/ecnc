@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Eye, Pencil, Power, Trash2, Upload } from 'lucide-react';
+import { Eye, Mail, MessageCircle, Pencil, Power, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 import { adminSchemas, getInitialForm } from '../../utils/adminSchemas';
@@ -108,6 +108,28 @@ function toTitleLabel(value) {
     .replace(/^./, (char) => char.toUpperCase());
 }
 
+function normalizePhoneForChat(phone) {
+  const raw = String(phone || '').trim();
+  if (!raw) {
+    return '';
+  }
+  const keepPlus = raw.startsWith('+');
+  const digits = raw.replace(/\D/g, '');
+  return keepPlus ? `+${digits}` : digits;
+}
+
+function buildCustomerCareLink(customer) {
+  const phone = normalizePhoneForChat(customer?.phone);
+  const greetingName = customer?.name || 'Customer';
+  const message = encodeURIComponent(`Hello ${greetingName}, this is E-CNC customer care.`);
+  if (phone) {
+    const chatPhone = phone.replace(/^\+/, '');
+    return `https://wa.me/${chatPhone}?text=${message}`;
+  }
+  const q = encodeURIComponent(customer?.email || customer?.name || '');
+  return `/admin/contact-submissions?q=${q}`;
+}
+
 export default function AdminResourcePage() {
   const navigate = useNavigate();
   const { resource } = useParams();
@@ -129,6 +151,9 @@ export default function AdminResourcePage() {
   const [pageSize, setPageSize] = useState(10);
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { id, label }
   const [deletingItemId, setDeletingItemId] = useState(null);
+  const [customerEmailModal, setCustomerEmailModal] = useState(null); // { id, name, email, subject, message, html, preview }
+  const [sendingCustomerEmail, setSendingCustomerEmail] = useState(false);
+  const [customerEmailSuccess, setCustomerEmailSuccess] = useState('');
 
   useEffect(() => {
     if (!schema) {
@@ -306,6 +331,47 @@ export default function AdminResourcePage() {
     }
   }
 
+  function openCustomerEmailModal(customer) {
+    setError('');
+    setCustomerEmailSuccess('');
+    setCustomerEmailModal({
+      id: customer.id,
+      name: customer.name || 'Customer',
+      email: customer.email || '',
+      subject: `Re: Your request at E-CNC`,
+      message: `Hello ${customer.name || 'Customer'},\n\nThank you for being with E-CNC. We would like to follow up with you regarding your request.\n\nBest regards,\nE-CNC Team`,
+      html: false,
+      preview: false,
+    });
+  }
+
+  async function handleSendCustomerEmail() {
+    if (!customerEmailModal) {
+      return;
+    }
+    if (!customerEmailModal.subject.trim() || !customerEmailModal.message.trim()) {
+      setError('Email subject and message are required');
+      return;
+    }
+
+    setSendingCustomerEmail(true);
+    setError('');
+    setCustomerEmailSuccess('');
+    try {
+      await adminService.sendCustomerEmail(customerEmailModal.id, {
+        subject: customerEmailModal.subject.trim(),
+        message: customerEmailModal.message,
+        html: Boolean(customerEmailModal.html),
+      });
+      setCustomerEmailSuccess(`Email sent to ${customerEmailModal.email}`);
+      setCustomerEmailModal(null);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || 'Unable to send customer email');
+    } finally {
+      setSendingCustomerEmail(false);
+    }
+  }
+
   function fieldOptions(field) {
     if (field.options) {
       return field.options;
@@ -359,10 +425,11 @@ export default function AdminResourcePage() {
   const isBlogPostList = schema.endpoint === 'blog-posts';
   const isQaList = schema.endpoint === 'qa';
   const isCustomerResource = schema.endpoint === 'customers';
+  const isCustomerList = isCustomerResource;
   const isInlineInteractionResource = isBlogPostList || isQaList;
   const sectionLayout = SECTIONED_RESOURCE_LAYOUTS[schema.endpoint] || null;
   const useSectionedView = SECTIONED_VIEW_ENDPOINTS.has(schema.endpoint);
-  const isRowListView = isBlogPostList || isQaList;
+  const isRowListView = isBlogPostList || isQaList || isCustomerList;
   const canDelete = role === 'ADMIN';
   const canToggleActive = !schema.noActiveToggle;
   const addButtonLabel = ADD_LABEL_BY_RESOURCE[resource] || `Add ${String(schema.title || 'item').toLowerCase()}`;
@@ -413,6 +480,114 @@ export default function AdminResourcePage() {
                 className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white disabled:opacity-60"
               >
                 {deletingItemId ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {customerEmailModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => (sendingCustomerEmail ? null : setCustomerEmailModal(null))}
+        >
+          <div
+            className="w-full max-w-3xl rounded-[1.75rem] border border-slate-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-ember">Send email to customer</p>
+                <p className="mt-1 text-sm text-steel">To: {customerEmailModal.email || 'N/A'}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCustomerEmailModal(null)}
+                disabled={sendingCustomerEmail}
+                className="rounded-full border border-slate-300 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-steel disabled:opacity-60"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="space-y-3 px-6 py-4">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Subject</label>
+              <input
+                type="text"
+                value={customerEmailModal.subject}
+                onChange={(event) => setCustomerEmailModal((current) => ({ ...current, subject: event.target.value }))}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-ink"
+                placeholder="Email subject"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Format:</span>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerEmailModal((current) => ({ ...current, html: false, preview: false }))}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] ${!customerEmailModal.html ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-steel'}`}
+                  >
+                    Plain text
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomerEmailModal((current) => ({ ...current, html: true }))}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] ${customerEmailModal.html ? 'bg-ember text-white' : 'border border-slate-300 bg-white text-steel'}`}
+                  >
+                    HTML
+                  </button>
+                </div>
+
+                {customerEmailModal.html && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomerEmailModal((current) => ({ ...current, preview: !current.preview }))}
+                    className="text-[11px] font-bold uppercase tracking-[0.1em] text-ember underline"
+                  >
+                    {customerEmailModal.preview ? 'Edit source' : 'Preview email'}
+                  </button>
+                )}
+              </div>
+
+              {customerEmailModal.html && customerEmailModal.preview ? (
+                <div className="rounded-xl border border-slate-200 bg-white overflow-auto" style={{ minHeight: '220px', maxHeight: '440px' }}>
+                  <iframe
+                    srcDoc={customerEmailModal.message}
+                    title="Customer email preview"
+                    sandbox="allow-same-origin"
+                    className="w-full border-none"
+                    style={{ minHeight: '220px', height: '440px' }}
+                  />
+                </div>
+              ) : (
+                <textarea
+                  rows={customerEmailModal.html ? 14 : 8}
+                  value={customerEmailModal.message}
+                  onChange={(event) => setCustomerEmailModal((current) => ({ ...current, message: event.target.value }))}
+                  className={`w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink ${customerEmailModal.html ? 'font-mono' : ''}`}
+                  placeholder={customerEmailModal.html ? 'Paste or type your HTML email here...' : 'Type your message...'}
+                  spellCheck={!customerEmailModal.html}
+                />
+              )}
+            </div>
+
+            <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setCustomerEmailModal(null)}
+                disabled={sendingCustomerEmail}
+                className="rounded-full border border-slate-300 px-5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-steel disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSendCustomerEmail}
+                disabled={sendingCustomerEmail}
+                className="rounded-full bg-ink px-5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white disabled:opacity-60"
+              >
+                {sendingCustomerEmail ? 'Sending...' : 'Send email'}
               </button>
             </div>
           </div>
@@ -500,6 +675,8 @@ export default function AdminResourcePage() {
           </div>
         </div>
 
+        {customerEmailSuccess && <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{customerEmailSuccess}</p>}
+
         {loading ? (
           <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-steel">Loading items...</p>
         ) : (
@@ -507,7 +684,7 @@ export default function AdminResourcePage() {
             {isRowListView ? (
               <div className="mt-6 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white">
                 <div className="hidden grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3 md:grid">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">{isBlogPostList ? 'Blog Post' : 'Q&A'}</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">{isBlogPostList ? 'Blog Post' : isCustomerList ? 'Customer' : 'Q&A'}</p>
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Last Updated</p>
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Actions</p>
                 </div>
@@ -520,7 +697,13 @@ export default function AdminResourcePage() {
                       <div className="grid gap-3 md:grid-cols-[minmax(280px,2fr)_minmax(180px,1fr)_auto] md:items-center">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className={`font-display text-2xl font-semibold ${item.active === false ? 'text-slate-500' : 'text-ink'}`}>{isBlogPostList ? (item.title || `Record #${item.id}`) : (item.question || `Record #${item.id}`)}</p>
+                            <p className={`font-display text-2xl font-semibold ${item.active === false ? 'text-slate-500' : 'text-ink'}`}>
+                              {isBlogPostList
+                                ? (item.title || `Record #${item.id}`)
+                                : isCustomerList
+                                  ? (item.name || item.email || `Record #${item.id}`)
+                                  : (item.question || `Record #${item.id}`)}
+                            </p>
                             {item.active === false ? (
                               <span className="rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
                                 Inactive
@@ -529,32 +712,73 @@ export default function AdminResourcePage() {
                           </div>
                           {isBlogPostList ? (
                             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-steel">/{item.slug || 'no-slug'}</p>
+                          ) : isCustomerList ? (
+                            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-steel">{item.email || 'No email'}</p>
                           ) : null}
                           <p className="mt-2 text-sm leading-6 text-steel">
                             {isBlogPostList
                               ? shorten(item.excerpt || item.metaDescription || 'No summary available.')
-                              : shorten(item.answer || 'No answer available.')}
+                              : isCustomerList
+                                ? shorten(`${item.company || 'No company'}${item.phone ? ` • ${item.phone}` : ''}`)
+                                : shorten(item.answer || 'No answer available.')}
                           </p>
                         </div>
                         <p className="text-sm text-steel">{toDateLabel(item.updatedAt)}</p>
-                        <div className="flex flex-wrap gap-2 md:justify-end">
-                          <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
-                            <Eye size={14} /> View
-                          </button>
-                          <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
-                            <Pencil size={14} /> Update
-                          </button>
-                          {canToggleActive ? (
-                            <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
-                              <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
+                        {isCustomerList ? (
+                          <div className="space-y-2 md:justify-self-end">
+                            <div className="flex flex-wrap gap-2 md:justify-end">
+                              <button
+                                onClick={() => window.open(buildCustomerCareLink(item), '_blank', 'noopener,noreferrer')}
+                                className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50/40 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700"
+                              >
+                                <MessageCircle size={14} /> Contact
+                              </button>
+                              <button
+                                onClick={() => openCustomerEmailModal(item)}
+                                className="inline-flex items-center gap-2 rounded-full border border-indigo-300 bg-indigo-50/40 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700"
+                              >
+                                <Mail size={14} /> Send email
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap gap-2 md:justify-end">
+                              <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                                <Eye size={14} /> View
+                              </button>
+                              <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                                <Pencil size={14} /> Update
+                              </button>
+                              {canToggleActive ? (
+                                <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
+                                  <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
+                                </button>
+                              ) : null}
+                              {canDelete ? (
+                                <button onClick={() => setDeleteConfirm({ id: item.id, label: item[listTitleField] || `#${item.id}` })} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                                  <Trash2 size={14} /> Delete
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-2 md:justify-end">
+                            <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
+                              <Eye size={14} /> View
                             </button>
-                          ) : null}
-                          {canDelete ? (
-                            <button onClick={() => setDeleteConfirm({ id: item.id, label: item[listTitleField] || `#${item.id}` })} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
-                              <Trash2 size={14} /> Delete
+                            <button onClick={() => beginEdit(item)} className="inline-flex items-center gap-2 rounded-full border border-ink px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-ink">
+                              <Pencil size={14} /> Update
                             </button>
-                          ) : null}
-                        </div>
+                            {canToggleActive ? (
+                              <button onClick={() => handleToggleActive(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] ${item.active === false ? 'border-emerald-300 text-emerald-700' : 'border-amber-300 text-amber-700'}`}>
+                                <Power size={14} /> {item.active === false ? 'Activate' : 'Deactivate'}
+                              </button>
+                            ) : null}
+                            {canDelete ? (
+                              <button onClick={() => setDeleteConfirm({ id: item.id, label: item[listTitleField] || `#${item.id}` })} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600">
+                                <Trash2 size={14} /> Delete
+                              </button>
+                            ) : null}
+                          </div>
+                        )}
                       </div>
 
                       {isInlineInteractionResource && selectedId === item.id ? (
@@ -660,6 +884,22 @@ export default function AdminResourcePage() {
                       <p className="mt-2 text-sm leading-7 text-steel">{item[listSubtitleField] || 'No summary available.'}</p>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-2">
+                      {isCustomerResource ? (
+                        <>
+                          <button
+                            onClick={() => window.open(buildCustomerCareLink(item), '_blank', 'noopener,noreferrer')}
+                            className="inline-flex items-center gap-2 rounded-full border border-emerald-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700"
+                          >
+                            Contact customer
+                          </button>
+                          <button
+                            onClick={() => openCustomerEmailModal(item)}
+                            className="inline-flex items-center gap-2 rounded-full border border-indigo-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-indigo-700"
+                          >
+                            Send email
+                          </button>
+                        </>
+                      ) : null}
                       <button onClick={() => beginView(item)} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-steel">
                         <Eye size={14} /> View
                       </button>

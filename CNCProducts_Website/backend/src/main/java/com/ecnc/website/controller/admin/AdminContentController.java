@@ -369,6 +369,15 @@ public class AdminContentController {
         return ApiResponse.success(null, "Customer deleted successfully");
     }
 
+    @PostMapping("/customers/{id}/email")
+    public ApiResponse<Void> sendEmailToCustomer(
+        @PathVariable Long id,
+        @Valid @RequestBody ContactSubmissionReplyRequest request
+    ) {
+        customerService.sendEmail(id, request);
+        return ApiResponse.success(null, "Email sent successfully");
+    }
+
     @GetMapping("/contact-types")
     public ApiResponse<List<ContactTypeResponse>> getContactTypes() {
         return ApiResponse.success(contactTypeService.findAll());

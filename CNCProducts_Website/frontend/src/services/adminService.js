@@ -20,6 +20,7 @@ export const adminService = {
   replyContactSubmission: async (id, payload) => getNormalized(api.post(`/api/admin/contact-submissions/${id}/reply`, payload)),
   getContactSubmissionReplies: async (id, params = { size: 5 }) => getNormalized(api.get(`/api/admin/contact-submissions/${id}/replies`, { params })),
   deleteContactSubmission: async (id) => getNormalized(api.delete(`/api/admin/contact-submissions/${id}`)),
+  sendCustomerEmail: async (id, payload) => getNormalized(api.post(`/api/admin/customers/${id}/email`, payload)),
   getSystemSettings: async () => getNormalized(api.get('/api/admin/system-settings')),
   updateSystemSettings: async (payload) => getNormalized(api.put('/api/admin/system-settings', payload)),
   sendSystemTestEmail: async (payload) => getNormalized(api.post('/api/admin/system-settings/test-email', payload)),

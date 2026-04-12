@@ -2,6 +2,7 @@ package com.ecnc.website.service.impl;
 
 import com.ecnc.website.dto.content.CustomerRequest;
 import com.ecnc.website.dto.content.CustomerResponse;
+import com.ecnc.website.dto.content.ContactSubmissionReplyRequest;
 import com.ecnc.website.entity.ContactSubmission;
 import com.ecnc.website.entity.Customer;
 import com.ecnc.website.exception.BadRequestException;
@@ -9,6 +10,7 @@ import com.ecnc.website.exception.ResourceNotFoundException;
 import com.ecnc.website.mapper.CustomerMapper;
 import com.ecnc.website.repository.CustomerRepository;
 import com.ecnc.website.service.CustomerService;
+import com.ecnc.website.service.SystemSettingsService;
 import com.ecnc.website.util.AuditActorResolver;
 import java.time.Instant;
 import java.util.List;
@@ -25,6 +27,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
     private final CustomerMapper customerMapper;
+    private final SystemSettingsService systemSettingsService;
 
     @Override
     @Transactional(readOnly = true)
@@ -87,6 +90,24 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setDeletedBy(AuditActorResolver.currentActor());
         customerRepository.save(customer);
         log.info("Soft deleted customer {} by {}", customer.getEmail(), customer.getDeletedBy());
+    }
+
+    @Override
+    public void sendEmail(Long id, ContactSubmissionReplyRequest request) {
+        Customer customer = findCustomer(id);
+        String recipient = trimToNull(customer.getEmail());
+        if (recipient == null) {
+            throw new BadRequestException("Customer email is required to send a message");
+        }
+
+        systemSettingsService.sendContactReplyEmail(
+            recipient,
+            customer.getName(),
+            request.getSubject(),
+            request.getMessage(),
+            request.isHtml()
+        );
+        log.info("Sent manual email to customer {} ({})", customer.getId(), recipient);
     }
 
     @Override
