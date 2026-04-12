@@ -2,61 +2,65 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { adminService } from '../../services/adminService';
 
-const HTML_SAMPLE_TEMPLATE = (item) => `<!DOCTYPE html>
+function buildHtmlFromVisual({ intro, body, closing, siteName }) {
+  const introHtml = intro
+    ? intro.split('\n').map((l) => `<p style="margin:0 0 10px;font-size:15px;color:#555555;line-height:1.7;">${l || '&nbsp;'}</p>`).join('')
+    : '';
+  const bodyHtml = body
+    ? body.split('\n').map((l) => `<p style="margin:0 0 8px;font-size:15px;color:#333333;line-height:1.7;">${l || '&nbsp;'}</p>`).join('')
+    : '';
+  const closingHtml = closing
+    ? closing.split('\n').map((l) => `<p style="margin:0 2px;font-size:15px;color:#333333;">${l || '&nbsp;'}</p>`).join('')
+    : '';
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reply from E-CNC</title>
 </head>
 <body style="margin:0;padding:0;background:#f5f5f5;font-family:Arial,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:32px 0;">
-    <tr>
-      <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-          <!-- Header -->
-          <tr>
-            <td style="background:#1a1a1a;padding:28px 40px;">
-              <p style="margin:0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:2px;">E-CNC</p>
-              <p style="margin:6px 0 0;font-size:12px;color:#888888;letter-spacing:1px;">PRECISION CNC MANUFACTURING</p>
-            </td>
-          </tr>
-          <!-- Body -->
-          <tr>
-            <td style="padding:40px;">
-              <p style="margin:0 0 16px;font-size:15px;color:#333333;">Dear <strong>{{name}}</strong>,</p>
-              <p style="margin:0 0 24px;font-size:15px;color:#555555;line-height:1.7;">
-                Thank you for reaching out to us. We have reviewed your inquiry and are pleased to provide the following response:
-              </p>
-              <!-- Content block -->
-              <div style="background:#f8f8f8;border-left:4px solid #c8922a;border-radius:0 8px 8px 0;padding:20px 24px;margin:0 0 24px;">
-                <p style="margin:0;font-size:15px;color:#333333;line-height:1.7;">
-                  [Write your reply here. You can describe the service details, quote timeline, or next steps for the customer.]
-                </p>
-              </div>
-              <p style="margin:0 0 8px;font-size:15px;color:#555555;line-height:1.7;">
-                If you have any further questions, please do not hesitate to reply to this email.
-              </p>
-              <p style="margin:24px 0 0;font-size:15px;color:#333333;">
-                Best regards,<br>
-                <strong>E-CNC Team</strong>
-              </p>
-            </td>
-          </tr>
-          <!-- Footer -->
-          <tr>
-            <td style="background:#f0f0f0;padding:20px 40px;border-top:1px solid #e0e0e0;">
-              <p style="margin:0;font-size:12px;color:#999999;text-align:center;">
-                &copy; 2026 {{siteName}} &nbsp;|&nbsp; This email was sent in response to your contact form submission.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <tr>
+          <td style="background:#1a1a1a;padding:28px 40px;">
+            <p style="margin:0;font-size:22px;font-weight:700;color:#ffffff;letter-spacing:2px;">E-CNC</p>
+            <p style="margin:6px 0 0;font-size:12px;color:#888888;letter-spacing:1px;">PRECISION CNC MANUFACTURING</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:40px;">
+            <p style="margin:0 0 16px;font-size:15px;color:#333333;">Dear <strong>{{name}}</strong>,</p>
+            ${introHtml}
+            ${bodyHtml ? `<div style="background:#f8f8f8;border-left:4px solid #c8922a;border-radius:0 8px 8px 0;padding:20px 24px;margin:16px 0 24px;">${bodyHtml}</div>` : ''}
+            <div style="margin-top:24px;">${closingHtml}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#f0f0f0;padding:20px 40px;border-top:1px solid #e0e0e0;">
+            <p style="margin:0;font-size:12px;color:#999999;text-align:center;">&copy; 2026 ${siteName || '{{siteName}}'} &nbsp;|&nbsp; This email was sent in response to your contact form submission.</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
   </table>
 </body>
 </html>`;
+}
+
+const DEFAULT_VISUAL_FIELDS = () => ({
+  intro: 'Thank you for reaching out to us. We have reviewed your inquiry.',
+  body: '',
+  closing: 'If you have any further questions, feel free to reply to this email.\n\nBest regards,\nE-CNC Team',
+});
+
+const HTML_SAMPLE_TEMPLATE = (item) => buildHtmlFromVisual({
+  intro: 'Thank you for reaching out to us. We have reviewed your inquiry and are pleased to provide the following response:',
+  body: '[Write your reply here. You can describe the service details, quote timeline, or next steps for the customer.]',
+  closing: 'If you have any further questions, please do not hesitate to reply to this email.\n\nBest regards,\nE-CNC Team',
+  siteName: 'E-CNC',
+});
 
 const REPLY_TEMPLATES = [
   {
@@ -224,8 +228,10 @@ export default function AdminContactSubmissionsPage() {
       ...current,
       [item.id]: current[item.id] || {
         subject: item.subject ? `Re: ${item.subject}` : 'Re: Your contact request',
-        message: `Hello ${item.name || 'Customer'},\n\nThank you for contacting us.\n\nBest regards,\nE-CNC Team`,
-        html: false,
+        message: '',
+        html: true,
+        mode: 'visual', // 'visual' | 'html' | 'plain'
+        visualFields: DEFAULT_VISUAL_FIELDS(),
       },
     }));
   }
@@ -236,10 +242,41 @@ export default function AdminContactSubmissionsPage() {
       [id]: {
         ...(current[id] || {}),
         subject: template.subject(item),
-        message: template.message(item),
         html: false,
+        mode: 'plain',
+        message: template.message(item),
+        visualFields: DEFAULT_VISUAL_FIELDS(),
       },
     }));
+  }
+
+  function updateVisualField(id, field, value) {
+    setReplyForms((current) => {
+      const form = current[id] || {};
+      const newVisual = { ...(form.visualFields || DEFAULT_VISUAL_FIELDS()), [field]: value };
+      return {
+        ...current,
+        [id]: { ...form, visualFields: newVisual },
+      };
+    });
+  }
+
+  function switchMode(id, newMode) {
+    setReplyForms((current) => {
+      const form = current[id] || {};
+      // When switching TO visual, reset visual fields to defaults if empty
+      const visualFields = form.visualFields || DEFAULT_VISUAL_FIELDS();
+      return {
+        ...current,
+        [id]: {
+          ...form,
+          mode: newMode,
+          html: newMode !== 'plain',
+          visualFields,
+        },
+      };
+    });
+    setPreviewMode((p) => ({ ...p, [id]: false }));
   }
 
   function closeReplyForm(id) {
@@ -261,9 +298,25 @@ export default function AdminContactSubmissionsPage() {
   }
 
   async function handleSendReply(id) {
-    const payload = replyForms[id] || { subject: '', message: '', html: false };
-    if (!payload.subject?.trim() || !payload.message?.trim()) {
-      setError('Reply subject and message are required');
+    const form = replyForms[id] || { subject: '', message: '', html: false, mode: 'plain' };
+    if (!form.subject?.trim()) {
+      setError('Reply subject is required');
+      return;
+    }
+
+    // Build final message depending on mode
+    let finalMessage = form.message || '';
+    let finalHtml = form.html || false;
+    if (form.mode === 'visual') {
+      const vf = form.visualFields || DEFAULT_VISUAL_FIELDS();
+      if (!vf.body?.trim() && !vf.intro?.trim()) {
+        setError('Please fill in at least the opening or main content.');
+        return;
+      }
+      finalMessage = buildHtmlFromVisual(vf);
+      finalHtml = true;
+    } else if (!finalMessage?.trim()) {
+      setError('Reply message is required');
       return;
     }
 
@@ -272,9 +325,9 @@ export default function AdminContactSubmissionsPage() {
     setReplySuccess('');
     try {
       await adminService.replyContactSubmission(id, {
-        subject: payload.subject.trim(),
-        message: payload.message.trim(),
-        html: payload.html || false,
+        subject: form.subject.trim(),
+        message: finalMessage,
+        html: finalHtml,
       });
       setReplySuccess('Reply email sent successfully.');
       await loadReplyHistory(id);
@@ -326,9 +379,27 @@ export default function AdminContactSubmissionsPage() {
               )}
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-steel mb-1.5">Message body</p>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-ink whitespace-pre-wrap max-h-80 overflow-y-auto">
-                  {replyDetailModal.body || <span className="italic text-steel">No body recorded</span>}
-                </div>
+                {replyDetailModal.body ? (
+                  replyDetailModal.body.trimStart().startsWith('<') ? (
+                    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                      <iframe
+                        srcDoc={replyDetailModal.body}
+                        title="Email body"
+                        sandbox="allow-same-origin"
+                        className="w-full border-none"
+                        style={{ minHeight: '260px', height: '420px' }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 text-ink whitespace-pre-wrap max-h-80 overflow-y-auto">
+                      {replyDetailModal.body}
+                    </div>
+                  )
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-steel italic">
+                    No body recorded
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -515,49 +586,48 @@ export default function AdminContactSubmissionsPage() {
                 <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-steel">Reply to {item.email}</p>
-                    {/* HTML / Plain text toggle */}
+                    {/* Mode toggle: Visual | Plain | HTML */}
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Format:</span>
                       <button
                         type="button"
-                        onClick={() => updateReplyField(item.id, 'html', false)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${!replyForms[item.id].html ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-steel'}`}
+                        onClick={() => switchMode(item.id, 'visual')}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${(replyForms[item.id].mode ?? 'visual') === 'visual' ? 'bg-ember text-white' : 'border border-slate-300 bg-white text-steel'}`}
+                      >
+                        Visual ✦
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => switchMode(item.id, 'plain')}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${(replyForms[item.id].mode ?? 'visual') === 'plain' ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-steel'}`}
                       >
                         Plain text
                       </button>
                       <button
                         type="button"
-                        onClick={() => updateReplyField(item.id, 'html', true)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${replyForms[item.id].html ? 'bg-ember text-white' : 'border border-slate-300 bg-white text-steel'}`}
+                        onClick={() => switchMode(item.id, 'html')}
+                        className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] transition-colors ${(replyForms[item.id].mode ?? 'visual') === 'html' ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-steel'}`}
                       >
                         HTML
                       </button>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {REPLY_TEMPLATES.map((template) => (
-                      <button
-                        key={template.key}
-                        type="button"
-                        onClick={() => applyReplyTemplate(item.id, item, template)}
-                        className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-steel"
-                      >
-                        {template.label}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        updateReplyField(item.id, 'message', HTML_SAMPLE_TEMPLATE(item));
-                        updateReplyField(item.id, 'html', true);
-                        updateReplyField(item.id, 'subject', item.subject ? `Re: ${item.subject}` : 'Re: Your contact request');
-                      }}
-                      className="rounded-full border border-ember/40 bg-ember/5 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-ember"
-                    >
-                      HTML sample template
-                    </button>
-                  </div>
+                  {/* Quick templates — only useful in plain mode */}
+                  {(replyForms[item.id].mode ?? 'visual') !== 'visual' && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {REPLY_TEMPLATES.map((template) => (
+                        <button
+                          key={template.key}
+                          type="button"
+                          onClick={() => applyReplyTemplate(item.id, item, template)}
+                          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-steel"
+                        >
+                          {template.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
                   <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Subject</label>
                   <input
@@ -568,43 +638,133 @@ export default function AdminContactSubmissionsPage() {
                     placeholder="Reply subject"
                   />
 
-                  <div className="mt-3 flex items-center justify-between">
-                    <label className="text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">
-                      {replyForms[item.id].html ? 'HTML source' : 'Message'}
-                    </label>
-                    {replyForms[item.id].html && (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewMode((p) => ({ ...p, [item.id]: !p[item.id] }))}
-                        className="text-[11px] font-bold uppercase tracking-[0.1em] text-ember underline"
-                      >
-                        {previewMode[item.id] ? 'Edit source' : 'Preview email'}
-                      </button>
-                    )}
-                  </div>
+                  {/* ── VISUAL EDITOR ─────────────────────────────── */}
+                  {(replyForms[item.id].mode ?? 'visual') === 'visual' && (() => {
+                    const vf = replyForms[item.id].visualFields || DEFAULT_VISUAL_FIELDS();
+                    const preview = previewMode[item.id];
+                    const previewHtml = buildHtmlFromVisual(vf);
+                    return (
+                      <div className="mt-3">
+                        <div className="mb-2 flex items-center justify-between">
+                          <p className="text-[11px] text-steel">
+                            Fill in the sections below — the email is generated automatically.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewMode((p) => ({ ...p, [item.id]: !p[item.id] }))}
+                            className="text-[11px] font-bold uppercase tracking-[0.1em] text-ember underline"
+                          >
+                            {preview ? 'Close preview' : 'Preview email'}
+                          </button>
+                        </div>
 
-                  {replyForms[item.id].html && previewMode[item.id] ? (
-                    <div
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white overflow-auto"
-                      style={{ minHeight: '220px', maxHeight: '480px' }}
-                    >
-                      <iframe
-                        srcDoc={replyForms[item.id].message}
-                        title="Email preview"
-                        sandbox="allow-same-origin"
-                        className="w-full border-none"
-                        style={{ minHeight: '220px', height: '480px' }}
+                        {preview ? (
+                          <div className="w-full rounded-xl border border-slate-200 bg-white overflow-auto" style={{ minHeight: '220px', maxHeight: '500px' }}>
+                            <iframe
+                              srcDoc={previewHtml}
+                              title="Email preview"
+                              sandbox="allow-same-origin"
+                              className="w-full border-none"
+                              style={{ minHeight: '220px', height: '500px' }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            {/* Intro */}
+                            <div>
+                              <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">
+                                Opening paragraph
+                              </label>
+                              <p className="mb-1 text-[10px] text-slate-400">The greeting "Dear [customer name]," is added automatically.</p>
+                              <textarea
+                                rows={3}
+                                value={vf.intro}
+                                onChange={(e) => updateVisualField(item.id, 'intro', e.target.value)}
+                                className="mt-0.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink"
+                                placeholder="e.g. Thank you for reaching out to E-CNC. We have received your inquiry and would like to follow up..."
+                              />
+                            </div>
+                            {/* Body */}
+                            <div>
+                              <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-ember">
+                                Main content ✦
+                              </label>
+                              <p className="mb-1 text-[10px] text-slate-400">This text is highlighted in the email — use it for key details, pricing, dates, or next steps.</p>
+                              <textarea
+                                rows={6}
+                                value={vf.body}
+                                onChange={(e) => updateVisualField(item.id, 'body', e.target.value)}
+                                className="mt-0.5 w-full rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2 text-sm leading-6 text-ink"
+                                placeholder="e.g. Project type: CNC Milling&#10;Estimated timeline: 3–5 business days&#10;Quote valid until: 30 June 2025"
+                              />
+                            </div>
+                            {/* Closing */}
+                            <div>
+                              <label className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">
+                                Closing
+                              </label>
+                              <textarea
+                                rows={3}
+                                value={vf.closing}
+                                onChange={(e) => updateVisualField(item.id, 'closing', e.target.value)}
+                                className="mt-0.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink"
+                                placeholder="e.g. If you have any further questions, please don't hesitate to contact us.&#10;&#10;Best regards,&#10;E-CNC Team"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {/* ── HTML SOURCE EDITOR ────────────────────────── */}
+                  {(replyForms[item.id].mode ?? 'visual') === 'html' && (
+                    <>
+                      <div className="mt-3 flex items-center justify-between">
+                        <label className="text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">HTML source</label>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewMode((p) => ({ ...p, [item.id]: !p[item.id] }))}
+                          className="text-[11px] font-bold uppercase tracking-[0.1em] text-ember underline"
+                        >
+                          {previewMode[item.id] ? 'Edit source' : 'Preview email'}
+                        </button>
+                      </div>
+                      {previewMode[item.id] ? (
+                        <div className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white overflow-auto" style={{ minHeight: '220px', maxHeight: '480px' }}>
+                          <iframe
+                            srcDoc={replyForms[item.id].message}
+                            title="Email preview"
+                            sandbox="allow-same-origin"
+                            className="w-full border-none"
+                            style={{ minHeight: '220px', height: '480px' }}
+                          />
+                        </div>
+                      ) : (
+                        <textarea
+                          rows={16}
+                          value={replyForms[item.id].message}
+                          onChange={(event) => updateReplyField(item.id, 'message', event.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink font-mono"
+                          placeholder="Paste or type your HTML email here..."
+                          spellCheck={false}
+                        />
+                      )}
+                    </>
+                  )}
+
+                  {/* ── PLAIN TEXT ────────────────────────────────── */}
+                  {(replyForms[item.id].mode ?? 'visual') === 'plain' && (
+                    <>
+                      <label className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.1em] text-steel">Message</label>
+                      <textarea
+                        rows={6}
+                        value={replyForms[item.id].message}
+                        onChange={(event) => updateReplyField(item.id, 'message', event.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink"
+                        placeholder="Type your reply..."
                       />
-                    </div>
-                  ) : (
-                    <textarea
-                      rows={replyForms[item.id].html ? 16 : 6}
-                      value={replyForms[item.id].message}
-                      onChange={(event) => updateReplyField(item.id, 'message', event.target.value)}
-                      className={`mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-ink ${replyForms[item.id].html ? 'font-mono' : ''}`}
-                      placeholder={replyForms[item.id].html ? 'Paste or type your HTML email here...' : 'Type your reply...'}
-                      spellCheck={!replyForms[item.id].html}
-                    />
+                    </>
                   )}
 
                   <div className="mt-4 flex flex-wrap gap-3">
