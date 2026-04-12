@@ -44,7 +44,7 @@ const SECTIONED_RESOURCE_LAYOUTS = {
 const ADD_LABEL_BY_RESOURCE = {
   services: 'Add service',
   categories: 'Add category',
-  'portfolio-items': 'Add portfolio item',
+  'portfolio-items': 'Add portfolio',
   clients: 'Add client',
   pages: 'Add page',
   'contact-types': 'Add contact type',

@@ -55,14 +55,14 @@ const SECTIONED_VIEW_ENDPOINTS = new Set(['services', 'categories', 'portfolio-i
 const ADD_LABEL_BY_RESOURCE = {
   services: 'Add service',
   categories: 'Add category',
-  'portfolio-items': 'Add portfolio item',
+  'portfolio-items': 'Add portfolio',
   clients: 'Add client',
   pages: 'Add page',
   'contact-types': 'Add contact type',
   contacts: 'Add contact',
   users: 'Add user',
   'blog-posts': 'Add blog post',
-  qa: 'Add Q&A item',
+  qa: 'Add Q&A',
   customers: 'Add customer',
 };
 
